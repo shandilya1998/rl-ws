@@ -1,0 +1,33 @@
+__cls__
+   A: environments.tasks.locomotion.agents.quadruped_rsl_rl_ppo_cfg.PFQuadrupedPPORunnerCfg
+   B: environments.tasks.locomotion.agents.quadruped_rsl_rl_ppo_cfg.PFQuadrupedCoptPPORunnerCfg
+algorithm.class_name
+   A: PPO
+   B: CoptPPO
+encoder.hidden_dims
+   A: [1024, 512, 256, 128]
+   B: [1024, 512, 256]
+experiment_name
+   A: quadruped_flat
+   B: quadruped_copt
+max_iterations
+   A: 30000
+   B: 45000
+obs_groups.__cls__
+   A: dataclasses._MISSING_TYPE
+   B: <MISSING>
+obs_groups.critic
+   A: <MISSING>
+   B: ['critic']
+obs_groups.encoderIn
+   A: <MISSING>
+   B: ['policy']
+obs_groups.gtEncoderOut
+   A: <MISSING>
+   B: ['morphologyObs']
+obs_groups.policy
+   A: <MISSING>
+   B: ['policy']
+policy.class_name
+   A: DebugActorCritic
+   B: CoptActorCritic

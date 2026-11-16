@@ -1,0 +1,11 @@
+flat    it 1000  |da/da_prev| sigma_max  1.087  spectral radius  0.955
+flat    it 2000  |da/da_prev| sigma_max  1.310  spectral radius  1.180
+flat    it 5000  |da/da_prev| sigma_max  1.667  spectral radius  1.490
+flat    it 7000  |da/da_prev| sigma_max  1.756  spectral radius  1.603
+flatLC  it 1000  |da/da_prev| sigma_max  1.108  spectral radius  0.864
+flatLC  it 2000  |da/da_prev| sigma_max  0.893  spectral radius  0.764
+flatLC  it 5000  |da/da_prev| sigma_max  0.672  spectral radius  0.367
+copt    it 1000  |da/da_prev| sigma_max  0.508  spectral radius  0.472   direct path sigma  0.506  via estimator sigma  0.008  |est out| rms 0.361  rms@la=10 0.43
+copt    it 2000  |da/da_prev| sigma_max  0.500  spectral radius  0.480   direct path sigma  0.502  via estimator sigma  0.006  |est out| rms 0.357  rms@la=10 0.46
+copt    it 5000  |da/da_prev| sigma_max  0.381  spectral radius  0.320   direct path sigma  0.380  via estimator sigma  0.060  |est out| rms 0.415  rms@la=10 0.42
+copt    it 7000  |da/da_prev| sigma_max  0.378  spectral radius  0.323   direct path sigma  0.377  via estimator sigma  0.067  |est out| rms 0.430  rms@la=10 0.46

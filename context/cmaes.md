@@ -1,132 +1,189 @@
-# cmaes.md — CMA-ES Theory, pycma Behaviour, and Design-Trajectory Statistics (Agent D)
+# CMA-ES Theory, pycma Behaviour, and Design-Trajectory Statistics (Agent D)
 
-This section supports objective 3 (biased and low-variety CMA-ES sampling)
-and contributes the optimisation-theory background for objective 1. It
-documents the installed `cma` package behaviour, the precise meaning of
-`sigma0` on the unit box, a statistical read of the produced design
-trajectory, and a concrete recommended initialisation. All claims about
-package behaviour are grounded in the source of the installed library at
-`/usr/local/lib/python3.11/dist-packages/cma` (version 4.4.4) and in
-Hansen's tutorial arXiv:1604.00772.
+This section supports objective 3 (biased and low-variety CMA-ES sampling) and contributes the optimisation-theory background for objective 1. It documents the installed `cma` package behaviour, the precise meaning of `sigma0` on the unit box, a statistical read of the produced design trajectory, and a concrete recommended initialisation. All claims about package behaviour are grounded in Hansen's tutorial [1] and in the source of the installed library at `/usr/local/lib/python3.11/dist-packages/cma` (version 4.4.4) [2]. Section 0, added on 2026-10-26, sets out the mathematics of the algorithm and should be read first by anyone new to it.
+
+## 0. The mathematics of CMA-ES and the role of sigma (added 2026-10-26)
+
+This section sets out the algorithm on which every later section draws, so that the behaviour of the step size, the covariance and the population recorded below can be read against the rules that produce it. It follows the notation and equation numbers of Hansen's tutorial [1], and it closes by reading the two runs of section 14 through those rules. It is numbered 0 so that the section numbers other documents cite remain valid.
+
+### 0.1 The problem and the search distribution
+
+CMA-ES minimises or maximises a function of $n$ continuous variables using only the ranking of sampled candidates, never their gradients or their fitness values as such [1]. In this workspace the variables are the four design parameters of `CMAES_PARAM_KEYS`, each normalised onto the unit interval (`../tron1-rl-isaaclab-cozum/co_optimisation/co_optimisation/runners/usd_generator.py:432-435`, `:894`), so $n = 4$, and the population is $\lambda = 80$. Generation $g$ draws its candidates from a multivariate normal distribution [1, eq. 5],
+
+$$x^{(g+1)}_k \sim m^{(g)} + \sigma^{(g)}\,\mathcal N\big(0, C^{(g)}\big), \qquad k = 1, \dots, \lambda.$$
+
+Three quantities define the distribution. The mean $m$ is where the search is centred. The covariance matrix $C$ fixes the shape of the search, the orientation of its axes, the correlations between parameters and their relative scales. The step size $\sigma$ fixes the overall size. The distribution actually sampled has covariance $\sigma^2 C$, and every update of the algorithm acts on one of the three quantities.
+
+### 0.2 The step of a sample, and the ranking notation
+
+The tutorial writes the selected steps as $y^{(g+1)}_{i:\lambda} = \big(x^{(g+1)}_{i:\lambda} - m^{(g)}\big)/\sigma^{(g)}$ [1, sect. 3.3.2]. A step is therefore the displacement of a sample from the mean, expressed in units of the step size, and it is distributed as $\mathcal N(0, C)$ before selection. A candidate is the mean plus the step size times its step, $x_k = m + \sigma y_k$.
+
+The subscript $i\!:\!\lambda$ is the notation of order statistics and reads the $i$-th best of $\lambda$ [1, eq. 6]. Once the 80 designs of a generation are evaluated and sorted, $y_{1:\lambda}$ is the step of the fittest design, $y_{2:\lambda}$ that of the second, and so on, whereas the index $k$ labels the designs in the order they were drawn.
+
+A worked example fixes the idea. Suppose that in some generation the normalised mean of the thigh scale is 0.40, which over the range 0.75 to 1.25 is a scale of 0.95, that $\sigma = 0.25$, and that the fittest design has a normalised thigh value of 0.30, a scale of 0.90. Its step in that coordinate is $(0.30 - 0.40)/0.25 = -0.4$, so the winner lay 0.4 step sizes below the mean, toward a shorter thigh. In the full problem the step is a vector of four such entries.
+
+Steps rather than designs enter the updates for a definite reason. Measured from the mean and divided by $\sigma$, a step carries only the direction and shape of where good candidates lay, independent of where the search sits and of its present size. The covariance can then learn shape from steps while the step size alone carries scale.
+
+### 0.3 Selection and the mean update
+
+The $\lambda$ candidates are sorted by fitness and the best $\mu = \lfloor \lambda/2 \rfloor$ receive positive weights $w_1 \ge \dots \ge w_\mu > 0$ summing to one, with $w'_i = \ln\frac{\lambda+1}{2} - \ln i$ before normalisation [1, eqs. 49 and 53]. The variance effective selection mass is $\mu_{\mathrm{eff}} = \big(\sum_{i=1}^{\mu} w_i^2\big)^{-1}$, the number of equally weighted parents that would carry the same information [1, Table 1]. The mean then moves to the weighted average of the selected candidates [1, eq. 9],
+
+$$m^{(g+1)} = m^{(g)} + c_m\,\sigma^{(g)} \sum_{i=1}^{\mu} w_i\, y^{(g+1)}_{i:\lambda}, \qquad c_m = 1.$$
+
+Because only the order of the candidates enters, the algorithm behaves identically under any strictly increasing transformation of the fitness [1, sect. 5]. This is why the split-half rank correlation of section 13 is the measure that matters to it, since noise that leaves the ranking intact is invisible to the search, while noise that reorders it corrupts every update that follows.
+
+### 0.4 Cumulative step size adaptation
+
+The step size is adapted by comparing the length of an evolution path, an exponentially fading sum of recent mean shifts, with the length it would have under random selection [1, sect. 4]. The path is conjugate, each shift being whitened by $C^{-1/2}$ so that its expected length does not depend on its direction [1, eq. 31],
+
+$$p^{(g+1)}_\sigma = (1 - c_\sigma)\,p^{(g)}_\sigma + \sqrt{c_\sigma(2 - c_\sigma)\mu_{\mathrm{eff}}}\; C^{(g)\,-\frac12}\,\frac{m^{(g+1)} - m^{(g)}}{c_m\,\sigma^{(g)}},$$
+
+where $c_\sigma$, a number between 0 and 1, is the learning rate of the path, also called its cumulation constant. In each generation the old path is multiplied by $1 - c_\sigma$ and the newest whitened shift is added, so a shift made $k$ generations ago survives with weight $(1 - c_\sigma)^k$. Its reciprocal $1/c_\sigma$ is the backward time horizon of the path, the span of recent generations that carries roughly 63 per cent of its total weight [1, sects. 3.3.2 and 4]. A small $c_\sigma$ gives a long memory, which detects a consistent drift over many generations but responds slowly, and a value of 1 gives none, the path then being the latest shift alone.
+
+The value of $c_\sigma$ is not learned. It is fixed once, when the strategy is constructed, from the dimension $n$ and the variance effective selection mass $\mu_{\mathrm{eff}}$, which itself follows from the population size $\lambda$ through the weights of section 0.3. The tutorial's default is [1, Table 1, eq. 55]
+
+$$c_\sigma = \frac{\mu_{\mathrm{eff}} + 2}{n + \mu_{\mathrm{eff}} + 5},$$
+
+and pycma 4.4.4 computes the closely related $c_\sigma = (\mu_{\mathrm{eff}} + 2)/(n + \mu_{\mathrm{eff}} + 3)$ in the initialisation of its step size adaptation (`cma/sigma_adaptation.py:197-200` of the copy installed in `isaac-lab-base-shreyas-gpu0`), the multiplier and exponent applied there being hard coded to 1 rather than exposed as options. The generator passes no step size option, only the population size, the bounds, the seed, the iteration limit, the log prefix and the boundary handler (`../tron1-rl-isaaclab-cozum/co_optimisation/co_optimisation/runners/usd_generator.py:891-900`), so in this workspace $c_\sigma$ is chosen entirely by $n$ and $\lambda$, and the only practical way to change it is to change the population.
+
+The formula has two limits that show its intent. When $\mu_{\mathrm{eff}}$ is small against $n$, the case of the default population $\lambda = 4 + \lfloor 3\ln n\rfloor$, $c_\sigma$ is of order $1/n$ and the horizon of order $n$ generations, inside the range between $\sqrt n$ and $n$ that the tutorial finds reasonable for small $\mu_{\mathrm{eff}}$ [1, sect. 4]. When $\mu_{\mathrm{eff}}$ is large against $n$, $c_\sigma$ approaches 1 and the horizon a single generation. Read with eq. 27 of the tutorial, which shows that the weighted average of the selected steps has its spread reduced by $\sqrt{\mu_{\mathrm{eff}}}$, this means that a large population makes each mean shift a reliable estimate on its own and leaves little for accumulation over generations to add, though the tutorial states the defaults without deriving them, attributing them to earlier work with minor modifications [1, Table 1]. At $n = 4$ and $\lambda = 80$, with $\mu_{\mathrm{eff}} = 21.8$, the tutorial's formula gives 0.773 and pycma's 0.826 (section 0.8), a horizon of 1.2 to 1.3 generations, so the path in this workspace remembers little beyond the latest generation.
+
+The factor $\sqrt{c_\sigma(2 - c_\sigma)\mu_{\mathrm{eff}}}$ is a normalisation constant. Because $(1 - c_\sigma)^2 + c_\sigma(2 - c_\sigma) = 1$, and because a weighted average of $\mu$ independent steps has its standard deviation reduced by $\sqrt{\mu_{\mathrm{eff}}}$, it keeps the path distributed as $\mathcal N(0, I)$ under random selection whatever value $c_\sigma$ takes, so that the length of the path can always be compared with one fixed reference [1, eqs. 24 to 27 and sect. 4].
+
+The step size then follows [1, eq. 32],
+
+$$\ln\sigma^{(g+1)} = \ln\sigma^{(g)} + \frac{c_\sigma}{d_\sigma}\left(\frac{\lVert p^{(g+1)}_\sigma\rVert}{\mathbb E\lVert\mathcal N(0, I)\rVert} - 1\right).$$
+
+Two further constants appear in it. The damping $d_\sigma$, of order 1 or larger, scales how far $\ln\sigma$ may move in a single generation, and $\mathbb E\lVert\mathcal N(0, I)\rVert \approx \sqrt n$ is the expected length of a standard normal vector in $n$ dimensions, the length the path would have under random selection [1, sect. 4]. It is the expectation of the norm and not of the vector. The vector $\mathcal N(0, I)$ has mean zero, its signed components cancelling on average, but its norm is never negative and follows the chi distribution with $n$ degrees of freedom, whose mean is $\sqrt 2\,\Gamma\big(\tfrac{n+1}{2}\big)/\Gamma\big(\tfrac n2\big) \approx \sqrt n\,\big(1 - \tfrac{1}{4n} + \tfrac{1}{21n^2}\big)$ [1, sect. 4 and app. A]. In one dimension it is $\mathbb E|Z| = \sqrt{2/\pi} \approx 0.80$, and at the $n = 4$ of this workspace it is 1.88. The learning rate $c_\sigma$ therefore acts twice, setting how fast the path forgets and, divided by the damping, how strongly a departure of its length from the reference moves $\sigma$. At the constants of section 0.8 the ratio $c_\sigma/d_\sigma$ is about 0.2, so a path twice its expected length raises $\sigma$ by 22 to 24 per cent in one generation, and a path of zero length lowers it by about 18 to 19 per cent.
+
+Under random selection the path is distributed as $\mathcal N(0, I)$ whatever the sequence of covariance matrices, so the change of $\ln\sigma$ is unbiased and the step size drifts neither up nor down [1, sect. 4]. A path longer than that expectation means successive shifts point the same way, the steps being too short to reach the region selection favours, and $\sigma$ grows. A shorter path means successive shifts cancel, the search overshooting back and forth across an optimum, and $\sigma$ shrinks.
+
+### 0.5 Covariance matrix adaptation
+
+The covariance learns from two sources [1, eqs. 24, 30 and 47]. The rank one update uses a second evolution path $p_c$, built from the same mean shifts without whitening, so that it records the direction in which the search has been moving consistently over several generations. The rank $\mu$ update uses the weighted scatter of the selected steps of the present generation. In its form with positive weights only,
+
+$$C^{(g+1)} = (1 - c_1 - c_\mu)\,C^{(g)} + c_1\,p^{(g+1)}_c p^{(g+1)\top}_c + c_\mu \sum_{i=1}^{\mu} w_i\, y^{(g+1)}_{i:\lambda}\, y^{(g+1)\top}_{i:\lambda}.$$
+
+The rank $\mu$ term stretches $C$ along directions in which selected steps lay and contracts it along those in which they did not, so the distribution comes to resemble that of the selected steps. Under random selection the selected steps are distributed as $\mathcal N(0, C)$ and in expectation no further change of the covariance takes place [1, sect. 3.3.1]. The default setting since 2016 adds negative weights for the worse half of the population, the active update, which subtracts variance along directions of poor candidates and is scaled so that in expectation the variance it removes equals the variance the positive weights add [1, eqs. 46 and 47 and app. A]. pycma enables it by default, as the `CMA_active` row of section 5 records.
+
+### 0.6 The natural gradient reading
+
+The rank weighted updates of the mean and the covariance are not an ad hoc construction. Within the information geometric optimisation framework they are a natural gradient step on a quantile based, rank derived utility of the expected fitness over the family of Gaussian distributions, and CMA-ES follows from that framework together with natural evolution strategies and population based incremental learning [3]. The cumulative step size adaptation of section 0.4 is the one ingredient the framework does not supply, a separate control of the overall scale.
+
+### 0.7 The role of sigma, and why it cannot be read alone
+
+The step size and the covariance are not separately identifiable, since only their product $\sigma^2 C$ is sampled, and doubling $\sigma$ while quartering $C$ leaves every candidate unchanged. The algorithm divides the scale between them only because each is adapted by a different rule, the covariance learning shape from the selected steps and the step size learning scale from the length of the evolution path. Nothing fixes the determinant of $C$, so $C$ may shrink while $\sigma$ grows with no change in the spread actually sampled. The tutorial gives two reasons for the separate step size control, that the covariance update cannot by itself approximate the optimal overall step length when $\mu_{\mathrm{eff}}$ exceeds one, and that it changes scale too slowly [1, sect. 4].
+
+The consequence for the logs of this workspace is direct. The spread of the search along coordinate $i$ is $\sigma\sqrt{C_{ii}}$, which `search_statistics` writes, multiplied by the parameter range, as the `std/` columns (`../tron1-rl-isaaclab-cozum/co_optimisation/co_optimisation/runners/usd_generator.py:931`), while the `sigma` column records only how the scale is divided. The width of the search must therefore be read from `std/`, never from `sigma` alone.
+
+### 0.8 The default constants at the dimension and population of this workspace
+
+The tutorial fixes every constant as a function of $n$ and $\lambda$ [1, Table 1]. At $n = 4$ and $\lambda = 80$ its formulas give the values below, beside those read from the strategy object of the installed pycma 4.4.4 [2] constructed with the generator's options in `isaac-lab-base-shreyas-gpu0` on 2026-10-26. The two agree except for the step size pair, where pycma uses a slightly different setting.
+
+| Constant | Meaning | Table 1 of [1] | pycma 4.4.4 |
+|---|---|---|---|
+| $\mu$ | number of positive weights | 40 | 40 |
+| $w_1$ | weight of the best candidate | 0.098 | 0.098 |
+| $\mu_{\mathrm{eff}}$ | variance effective selection mass | 21.8 | 21.8 |
+| $c_\sigma$ | learning rate of the step size path | 0.773 | 0.826 |
+| $d_\sigma$ | damping of the step size update | 3.85 | 3.90 |
+| $\mathbb E\lVert\mathcal N(0,I)\rVert$ | expected path length under random selection | 1.88 | 1.88 |
+| $c_c$ | learning rate of the covariance path | 0.500 | 0.500 |
+| $c_1$ | learning rate of the rank one update | 0.040 | 0.040 |
+| $c_\mu$ | learning rate of the rank $\mu$ update | 0.695 | 0.695 |
+| $\sum_{i>\mu} w_i$ | sum of the active negative weights | not computed | −0.095 |
+
+Two features of these values bear on the analysis. The step size path has a memory of little more than one generation, $1/c_\sigma \approx 1.2$ to $1.3$. And because $\mu_{\mathrm{eff}}$ is large against $n$, the rank $\mu$ update replaces about seventy per cent of the covariance in every generation, so the usual separation of time scales, a fast step size and a slow covariance, is largely absent at this population and dimension.
+
+### 0.9 What the theory says of the runs of section 14
+
+The two runs of section 14, `copt_moral/2026-10-23_08-31-17` and `quadruped_copt/2026-10-23_10-36-49`, are read through these rules as follows.
+
+1. With $c_\mu \approx 0.7$ the covariance follows the scatter of the selected steps almost generation by generation, so a shrinking scatter contracts $C$ within a few generations, and the step size and the covariance can exchange scale quickly.
+2. Once the split-half value falls near zero the ranking is close to random. Under random selection the mean performs a random walk, the change of $\ln\sigma$ is unbiased and the covariance is unchanged in expectation [1], so the search stops learning while continuing to move.
+3. The step size rose from 0.28 to 1.26 in the biped and from 0.35 to 1.48 in the quadruped while the `std/` columns fell, the covariance shrinking faster than the step size grew. A plausible mechanism, not verified against the pickled strategy state, is the boundary. `BoundTransform` lets the internal genotype mean pass a bound while the phenotypes stay pinned at it (section 4), a sustained drift of that kind lengthens the conjugate path and raises $\sigma$, and the rank $\mu$ update meanwhile contracts $C$ around the pinned population. Comparing `es.mean` with the bounds in the saved strategy state would settle it.
+4. pycma's own spread based stop tests, `tolx` among them (section 5), act on $\sigma\sqrt{C_{ii}}$ and so will eventually fire as $C$ contracts. Before they do, the noise floor described in section 14 has already made further generations uninformative, which is why a stopping rule on the split-half value is the useful one.
+
+Dated note of 2026-10-26, later the same day, on item 3 above. The strategy state saved in the checkpoints settles the precondition the item left open. Unpickling `copt.design_generator.es` from `model_8000.pt` and `model_19000.pt` of the biped and `model_8000.pt` and `model_16000.pt` of the quadruped, CMA-ES iterations 5, 32, 5 and 25, that is generations 19, 46, 19 and 39, shows the internal genotype mean outside the unit box in every coordinate pinned at a bound. At generation 39 the quadruped's mean stands at −0.066, −0.050 and −0.078 in the normalised thigh scale, shank scale and knee bend offset, while the phenotype pycma reports, `xfavorite`, is 0.001, 0.000 and 0.004. At generation 46 the biped's knee bend mean stands at −0.168 against a phenotype of 0.068. The genotype mean has therefore passed the bound as the item supposed. That the drift past the bound is what raised $\sigma$ remains an inference consistent with these values rather than a measurement. The script and its output are in [artefacts/copt-2026-10-23-split-half/](artefacts/copt-2026-10-23-split-half/) as `cmaes_state_eigen.py` and `cmaes_state_eigen.txt`.
+
+### 0.10 The axis ratio
+
+The `axis_ratio` column of `cmaes_history.csv` is the ratio of the longest to the shortest principal axis of the covariance matrix, `es.D.max() / es.D.min()` (`../tron1-rl-isaaclab-cozum/co_optimisation/co_optimisation/runners/usd_generator.py:927`). pycma's `D` holds the square roots of the eigenvalues of $C$, the eigendecomposition $C = B D^2 B^\top$ of the tutorial, whose columns of $B$ are the principal axes and whose entries of $D$ are their lengths [1, sect. 4]. The sampling distribution is an ellipsoid, and the axis ratio says how elongated it is. It equals the square root of the condition number of $C$, and because the step size multiplies every axis equally it does not enter the ratio.
+
+A ratio of 1 is a sphere, the search spreading equally in every direction, which is where pycma begins, since it initialises $C$ to the identity. A large ratio means the search has learned to spread far along some directions and little along others. Selection produces that shape because the rank $\mu$ update of section 0.5 stretches $C$ along directions in which good candidates keep appearing over a wide range and contracts it along directions in which a small move already changes the ranking. On a convex quadratic the optimal covariance is the inverse of the Hessian, which rescales the ellipsoid into a sphere, and the adaptation is designed to approach it [1, sect. 0.4], so the long axes point where fitness is flat and the short axes where it is steep, and the axis ratio approaches the square root of the Hessian's condition number. pycma stops the search when the condition number of $C$ exceeds `tolconditioncov`, $10^{14}$ (section 5), an axis ratio of $10^7$.
+
+Three qualifications govern its reading here. It is measured in the normalised coordinates of the unit box, so it depends on the parameter ranges chosen, a range twice as wide halving the normalised sensitivity of that parameter. It describes $C$ alone and omits pycma's per coordinate `sigma_vec`, which in the quadruped run held 0.87, 0.84, 0.93 and 0.59 from the cap of section 3 and which also scales the sampled spread. And it describes the unbounded genotype space, whereas past a bound `BoundTransform` compresses the phenotypes (section 4), so a long axis pointing across a bound does not mean a wide spread of real designs.
+
+The recorded values and the saved states read as follows. The biped's ratio rose from 1.7 at generation 15 to between 5.2 and 7.2 from generation 34. At generation 46 its longest axis is almost purely the knee bend offset, component −0.98, at 0.069 in normalised units including $\sigma$, and its shortest is mostly the thigh bend offset, component 0.93, at 0.012. That is the coordinate whose genotype mean has passed the lower bound, where moves no longer change the design and therefore no longer change the ranking, so selection does nothing to contract it. The quadruped's ratio stayed between 1.6 and 3.1 throughout and was 2.2 at generation 39, its axes mixing all four parameters, which is consistent with three coordinates pinned at bounds and a search that no longer distinguishes any direction from another. In neither run does the late shape of $C$ measure the sensitivity of fitness to the design, since by section 14 the ranking is then mostly noise, and the ratio is best read as a record of where the boundary and the noise have left the search.
+
+### 0.11 Diagnostic plots of a run, and the literature that chooses them (added 2026-10-26)
+
+The script `../tron1-rl-isaaclab-cozum/scripts/analysis/cmaes_analysis.py` draws the state of a search over time from the model checkpoints of a run. It is run with the Isaac Lab python, which carries torch, pycma, `cmaes` and matplotlib, for instance inside `isaac-lab-base-shreyas-gpu0` as `/workspace/isaaclab/_isaac_sim/python.sh scripts/analysis/cmaes_analysis.py /workspace/isaaclab/logs/rsl_rl/<task>/<run>` from `/workspace/isaaclab/biped`. It writes its figures and the covariance animation to `<exp_dir>/designs/plots/`, a table of the quantities read from each checkpoint to `<exp_dir>/designs/cmaes_checkpoint_summary.csv`, and with `--show` opens the animation in a window.
+
+The selection of what to plot rests on a short survey. pycma's own logger records, for every iteration, the fitness, the step size and the axis ratio, the distribution mean, the square roots of the eigenvalues of $C$, the per coordinate standard deviations and the spectrum of the correlation matrix, and draws them as one figure [4]. Hansen's reference page names the square roots of the eigenvalues and of the diagonal of $C$ as the standard view of a run, and gives the two signatures that bear on a noisy search, that on an objective which carries no information $\ln\sigma$ performs a symmetric random walk and the eigenvalues of $C$ drift apart with an overall tendency to decrease, and that an axis ratio of $10^7$ marks the numerical limit [5]. The tutorial supplies the reference against which the step size control acts, the length of the conjugate evolution path relative to $\mathbb E\lVert\mathcal N(0, I)\rVert$ (section 0.4) [1]. For a noisy fitness, the uncertainty handling of Hansen and colleagues measures how often a re-evaluation reorders the candidates [6], which the split-half rank correlation of section 13 measures without additional evaluations, and the learning rate adaptation of Nomura and colleagues monitors the signal to noise ratio of each distribution update through exponential averages of the update and of its squared norm [7]. For co-design specifically, premature convergence of the morphology under co-optimisation [8] makes the diversity of the sampled designs a quantity to watch in its own right.
+
+The figures follow from that survey and from the quantities this workspace logs.
+
+| File | Quantity | Source |
+|---|---|---|
+| `cmaes_fitness.png` | mean, median, maximum, minimum and best so far of the population fitness, with a one standard deviation band | [4] |
+| `cmaes_step_size.png` | $\sigma$ and the logged axis ratio per generation, $\lVert p_\sigma\rVert/\mathbb E\lVert\mathcal N(0, I)\rVert$ at the checkpoints | [4], [1], [5] |
+| `cmaes_coordinate.png` | per coordinate, the mean with its one standard deviation window, the best design of each generation, the unclipped internal mean and the bounds beside $\sigma\sqrt{C_{ii}}$ | [4] |
+| `cmaes_principal_axes.png` | lengths of all principal axes of the sampled covariance | [4], [5] |
+| `cmaes_principal_directions.png` | squared loading of each parameter on each axis at four evenly spaced checkpoints | section 0.10 |
+| `cmaes_covariance.png` | sampled covariance and correlation at four evenly spaced checkpoints | [4] |
+| `cmaes_covariance_animation.gif` | the same at every checkpoint, with the axis lengths accumulating beside it | [4] |
+| `cmaes_reliability.png` | split-half rank correlation, full reliability, design signal and evaluation noise | [6], section 14 |
+| `cmaes_update_snr.png` | signal to noise ratio of the mean update by eqs. 11 and 13b of [7], with $\beta_m = 0.1$ | [7] |
+| `cmaes_evaluation.png` | survival, return per terrain row, linear velocity error and yaw rate error, the two errors on separate axes | workspace |
+| `cmaes_population.png` | share of the sampled designs within 1 per cent of a bound, and their spread | [8] |
+| `cmaes_categorical.png` | for a `CatCMAwM` search only, the category probabilities of every categorical variable | workspace |
+
+The strategy is read through an adapter, so the same figures serve the pycma search of `CMAESDesignGenerator` and the mixed continuous and categorical `CatCMAwM` search of `CatCMAESDesignGenerator` (`../tron1-rl-isaaclab-cozum/co_optimisation/co_optimisation/runners/usd_generator.py:1058-1165`). For pycma the sampled covariance is taken as $\sigma^2 S C S$ with $S$ its `sigma_vec`, and for `CatCMAwM` as $\sigma^2 A C A$ from its private `_sigma`, `_A` and `_C`, the form its generator already logs. The categorical figure reads `_q` and the history's `pick_probability/` columns. The `CatCMAwM` path has not yet been run, no checkpoint of a categorical search existing in the log tree on 2026-10-26.
+
+Five limitations govern the reading. The full covariance, the evolution path and the sampled population exist only in the checkpoints, one every `save_interval` of 1000 iterations against a generation of 400, so those figures are sampled every two to three generations while the logged statistics are plotted for every generation. The signal to noise ratio whitens each mean shift by the per coordinate standard deviation rather than by $\Sigma^{-1/2}$, a diagonal approximation, uses the clipped design mean, so a coordinate pinned at a bound contributes no shift, and is biased over its first $1/\beta_m = 10$ generations, which the figure shades. The best fitness so far is a maximum over fitness values that are not comparable across generations, since the policy improves throughout the search (section 12). The parameter ranges are not stored in the checkpoint and are recovered from the runner's own denormalisation, `std = span * stds` and `mean = lo + span * xfavorite` (`usd_generator.py:919-932`), which returned the ranges of `usd_generator.py:432-435` exactly for both runs. And the axis ratio of the sampled covariance differs from the logged one wherever `sigma_vec` is not unity, the quadruped's sampled ratio lying between 2.3 and 4.1 at the checkpoints against a logged ratio of 1.6 to 3.1, while the biped's two agree.
+
+The script was run on 2026-10-26 on both runs of section 14, and its figures, animation and checkpoint tables are kept in [artefacts/copt_moral-2026-10-23_08-31-17-cmaes/](artefacts/copt_moral-2026-10-23_08-31-17-cmaes/) and [artefacts/quadruped_copt-2026-10-23_10-36-49-cmaes/](artefacts/quadruped_copt-2026-10-23_10-36-49-cmaes/), each under `plots/` with `cmaes_checkpoint_summary.csv` beside it. One reading is new. The ratio $\lVert p_\sigma\rVert/\mathbb E\lVert\mathcal N(0, I)\rVert$ exceeded 1 at 10 of the biped's 13 checkpoints, with a mean of 1.28, whereas the quadruped's ten values scatter on both sides of 1, from 0.54 to 2.95. A path persistently longer than under random selection is what raises $\sigma$ (section 0.4), and the biped's step size rose from 0.28 to 1.26 while its knee bend mean lay beyond its bound (section 0.9). Thirteen values are too few to call the excess significant.
 
 ## 1. Run configuration under study
 
 Confirmed from `tron1-rl-isaaclab-cozum/scripts/rsl_rl/train.py` lines 200 to 226.
 
-- Generator `GrowingDesignDistCMAESDesignGenerator`, `num_individuals = 64`,
-  `ea_update_interval = 120`, `ea_late_start = 8000`.
-- `sigma0 = 0.75`, `seed = 42`, `late_start = True`,
-  `late_start_it = 8000 / 120 = 66`,
-  `max_cma_iter = (max_iterations - 8000) / 120`.
-- CMA-ES drives only two parameters, `thigh_length_scale` and
-  `shank_length_scale`, each bounded to the range `(0.85, 1.15)` from
-  `CMAES_PARAM_RANGES`. The search dimension is therefore `N = 2`.
-- The generator constructs `cma.CMAEvolutionStrategy(np.full(2, 0.5), 0.75, opts)`
-  with `opts` setting `popsize = 64`, `bounds = [zeros(2), ones(2)]`,
-  `seed = 42`, `maxiter = max_cma_iter` (`usd_generator.py` lines 720 to 731).
-- Note one latent defect orthogonal to this objective. `train.py` line 209
-  instantiates `GrowingDesignDistCMAESDesignGenerator`, yet the import block
-  (lines 98 to 102) imports only `CMAESDesignGenerator` and
-  `RandomDesignGenerator`. The recorded trajectory exhibits the slow
-  distribution growth of `_sample_scales_v2`, so the growing-distribution
-  subclass did run, which means the executed file differed from the visible
-  import block. This belongs to objective 2 and is flagged here only for
-  provenance.
+- Generator `GrowingDesignDistCMAESDesignGenerator`, `num_individuals = 64`, `ea_update_interval = 120`, `ea_late_start = 8000`.
+- `sigma0 = 0.75`, `seed = 42`, `late_start = True`, `late_start_it = 8000 / 120 = 66`, `max_cma_iter = (max_iterations - 8000) / 120`.
+- CMA-ES drives only two parameters, `thigh_length_scale` and `shank_length_scale`, each bounded to the range `(0.85, 1.15)` from `CMAES_PARAM_RANGES`. The search dimension is therefore `N = 2`.
+- The generator constructs `cma.CMAEvolutionStrategy(np.full(2, 0.5), 0.75, opts)` with `opts` setting `popsize = 64`, `bounds = [zeros(2), ones(2)]`, `seed = 42`, `maxiter = max_cma_iter` (`usd_generator.py` lines 720 to 731).
+- Note one latent defect orthogonal to this objective. `train.py` line 209 instantiates `GrowingDesignDistCMAESDesignGenerator`, yet the import block (lines 98 to 102) imports only `CMAESDesignGenerator` and `RandomDesignGenerator`. The recorded trajectory exhibits the slow distribution growth of `_sample_scales_v2`, so the growing-distribution subclass did run, which means the executed file differed from the visible import block. This belongs to objective 2 and is flagged here only for provenance.
 
 ## 2. Meaning of sigma0 and why 0.75 on a [0,1] box is extreme
 
-`sigma0` is the initial step-size, equivalently the initial standard
-deviation of the multivariate Gaussian search distribution, expressed in the
-same units as the search variables `x0`. At construction the covariance is
-`C0 = I`, so the per-coordinate initial sampling standard deviation equals
-`sigma0` (subject to the cap in Section 3). The pycma documentation states the
-governing rule plainly, namely that the variables should be scaled such that a
-single standard deviation on all variables is useful and the optimum is
-expected to lie within about `x0 ± 3*sigma0`. The standard recommendation,
-repeated across CMA-ES implementations and in Hansen 2016, is that `sigma0`
-be roughly one quarter of the width of the search interval in which the
-optimum is expected.
+`sigma0` is the initial step-size, equivalently the initial standard deviation of the multivariate Gaussian search distribution, expressed in the same units as the search variables `x0`. At construction the covariance is `C0 = I`, so the per-coordinate initial sampling standard deviation equals `sigma0` (subject to the cap in Section 3). The pycma documentation [9] states the governing rule plainly, namely that the variables should be scaled such that a single standard deviation on all variables is useful and the optimum is expected to lie within about `x0 ± 3*sigma0`. The standard recommendation, repeated across CMA-ES implementations and in Hansen's tutorial [1], is that `sigma0` be roughly one quarter of the width of the search interval in which the optimum is expected.
 
-Here the search space is the unit hypercube `[0,1]^2`, the initial mean is
-`x0 = 0.5`, and `sigma0 = 0.75`. The interval `x0 ± 3*sigma0` evaluates to
-`0.5 ± 2.25`, that is `[-1.75, 2.25]`. This overflows the unit box by 225
-percent on each side, so the prior places the bulk of its probability mass
-outside the feasible region. Measured against the quarter-of-range rule the
-appropriate value for a unit box is near `0.25`, whence `0.75` is three times
-too large. The intended semantics, namely that `±3 sigma0` should bracket the
-plausible optimum inside the domain, are violated by a factor of three to
-four. A correctly scaled value would be `sigma0` in `[0.2, 0.3]`, for which
-`x0 ± 2 sigma0` spans roughly `[0.0, 1.0]` and covers the box without
-overflowing it.
+Here the search space is the unit hypercube `[0,1]^2`, the initial mean is `x0 = 0.5`, and `sigma0 = 0.75`. The interval `x0 ± 3*sigma0` evaluates to `0.5 ± 2.25`, that is `[-1.75, 2.25]`. This overflows the unit box by 225 percent on each side, so the prior places the bulk of its probability mass outside the feasible region. Measured against the quarter-of-range rule the appropriate value for a unit box is near `0.25`, whence `0.75` is three times too large. The intended semantics, namely that `±3 sigma0` should bracket the plausible optimum inside the domain, are violated by a factor of three to four. A correctly scaled value would be `sigma0` in `[0.2, 0.3]`, for which `x0 ± 2 sigma0` spans roughly `[0.0, 1.0]` and covers the box without overflowing it.
 
 ## 3. The hidden maxstd cap (a key pycma nuance)
 
-pycma does not sample with a literal standard deviation of `0.75`. When
-`bounds` are set and the user leaves `maxstd` unset, the option
-`maxstd_boundrange = 1/3` (`options_parameters.py` line 85) drives a per
-coordinate cap
+pycma does not sample with a literal standard deviation of `0.75`. When `bounds` are set and the user leaves `maxstd` unset, the option `maxstd_boundrange = 1/3` (`options_parameters.py` line 85) drives a per coordinate cap
 
 ```text
 maxstd = (upper - lower) * maxstd_boundrange = 1 * (1/3) = 0.3333...
 ```
 
-set in `evolution_strategy.py` lines 1156 to 1161. The method
-`_stds_into_limits` (`evolution_strategy.py` line 1506) then rescales the
-diagonal `sigma_vec` so that no coordinate standard deviation exceeds
-`maxstd`. This routine runs once at construction (line 1350) and again at the
-end of every `tell` (line 2963). Consequently the effective initial
-per-coordinate sampling standard deviation is `min(sigma0, 0.333) = 0.333`,
-not `0.75`. pycma silently shrinks the oversized `sigma0` to one third of the
-box, yet the result is still the widest distribution the box admits.
+set in `evolution_strategy.py` lines 1156 to 1161. The method `_stds_into_limits` (`evolution_strategy.py` line 1506) then rescales the diagonal `sigma_vec` so that no coordinate standard deviation exceeds `maxstd`. This routine runs once at construction (line 1350) and again at the end of every `tell` (line 2963). Consequently the effective initial per-coordinate sampling standard deviation is `min(sigma0, 0.333) = 0.333`, not `0.75`. pycma silently shrinks the oversized `sigma0` to one third of the box, yet the result is still the widest distribution the box admits.
 
-The practical effect of `N(0.5, 0.333)` on `[0,1]` is severe boundary
-incidence. The point at `+1.5` standard deviations already reaches the upper
-bound `1.0`, and roughly 16 percent of the mass on each coordinate falls
-beyond each bound before repair. The initial distribution is therefore almost
-uniform across the box with heavy accumulation at the bounds, which is the
-opposite of a focused local search and is the seed of the boundary bias
-analysed next.
+The practical effect of `N(0.5, 0.333)` on `[0,1]` is severe boundary incidence. The point at `+1.5` standard deviations already reaches the upper bound `1.0`, and roughly 16 percent of the mass on each coordinate falls beyond each bound before repair. The initial distribution is therefore almost uniform across the box with heavy accumulation at the bounds, which is the opposite of a focused local search and is the seed of the boundary bias analysed next.
 
 ## 4. Boundary handling and the bias toward the upper bound
 
-The default boundary handler in cma 4.4.4 is `BoundTransform`, not
-`BoundPenalty`. This is set at `options_parameters.py` line 69
-(`BoundaryHandler='BoundTransform'`) and instantiated at
-`evolution_strategy.py` lines 1129 to 1131, which read
-`self.boundary_handler = opts['BoundaryHandler']` followed by instantiation
-with `opts['bounds']`. The design generator sets only `bounds` and never
-overrides `BoundaryHandler`, so `BoundTransform` is in force. This contradicts
-`../plans/CMAES_DESIGN_GENERATOR.md` sections c.6 and b.10, which assert that the
-default is `BoundPenalty`. The discrepancy should be corrected in that
-document.
+The default boundary handler in cma 4.4.4 is `BoundTransform`, not `BoundPenalty`. This is set at `options_parameters.py` line 69 (`BoundaryHandler='BoundTransform'`) and instantiated at `evolution_strategy.py` lines 1129 to 1131, which read `self.boundary_handler = opts['BoundaryHandler']` followed by instantiation with `opts['bounds']`. The design generator sets only `bounds` and never overrides `BoundaryHandler`, so `BoundTransform` is in force. This contradicts `../plans/CMAES_DESIGN_GENERATOR.md` sections c.6 and b.10, which assert that the default is `BoundPenalty`. The discrepancy should be corrected in that document.
 
-`BoundTransform` (`boundary_handler.py` line 454) maps any out-of-bounds
-genotype sample back into the feasible box through a smooth piecewise linear
-and quadratic transformation, implemented by
-`BoxConstraintsLinQuadTransformation`. The internal Gaussian state operates in
-an unbounded genotype space, while `ask()` returns repaired in-bounds
-phenotypes. The transform saturates, so genotype values that lie far above the
-upper bound all map to phenotypes pinned at that bound.
+`BoundTransform` (`boundary_handler.py` line 454) maps any out-of-bounds genotype sample back into the feasible box through a smooth piecewise linear and quadratic transformation, implemented by `BoxConstraintsLinQuadTransformation`. The internal Gaussian state operates in an unbounded genotype space, while `ask()` returns repaired in-bounds phenotypes. The transform saturates, so genotype values that lie far above the upper bound all map to phenotypes pinned at that bound.
 
-This produces the observed bias toward the upper bound through the following
-mechanism. With the mean at `0.5` and an effective standard deviation of
-`0.333`, a large fraction of genotype samples land beyond `[0,1]` and are
-folded onto the boundary. As the inner-loop fitness rewards longer thigh and
-shank, that is scales approaching `1.15`, the rank-based mean update walks the
-genotype mean steadily upward, eventually above the upper bound, where it can
-sit because the transform keeps the phenotype valid. Many distinct genotypes
-then collapse onto the single boundary phenotype, which destroys variety and
-pins both parameters at their maximum rather than at any interior optimum.
-This is consistent with the recorded convergence to shank z equal to 0.34,
-which equals `round(0.30 * 1.15, 2)`, and thigh z equal to 0.28, one
-quantisation bin below the rounded upper bound 0.29 equal to
-`round(0.25 * 1.15, 2)`.
+This produces the observed bias toward the upper bound through the following mechanism. With the mean at `0.5` and an effective standard deviation of `0.333`, a large fraction of genotype samples land beyond `[0,1]` and are folded onto the boundary. As the inner-loop fitness rewards longer thigh and shank, that is scales approaching `1.15`, the rank-based mean update walks the genotype mean steadily upward, eventually above the upper bound, where it can sit because the transform keeps the phenotype valid. Many distinct genotypes then collapse onto the single boundary phenotype, which destroys variety and pins both parameters at their maximum rather than at any interior optimum. This is consistent with the recorded convergence to shank z equal to 0.34, which equals `round(0.30 * 1.15, 2)`, and thigh z equal to 0.28, one quantisation bin below the rounded upper bound 0.29 equal to `round(0.25 * 1.15, 2)`.
 
 ## 5. Relevant CMAOptions, defaults, and termination
 
-Values below are read from `options_parameters.py` and confirmed against the
-constructor and `_CMAStopDict` in `evolution_strategy.py`. `N` is the
-dimension, here 2, and `popsize` is 64.
+Values below are read from `options_parameters.py` and confirmed against the constructor and `_CMAStopDict` in `evolution_strategy.py`. `N` is the dimension, here 2, and `popsize` is 64.
 
 | Option | Default | In this run | Role |
 |--------|---------|-------------|------|
@@ -148,64 +205,29 @@ dimension, here 2, and `popsize` is 64.
 | `tolconditioncov` | `1e14` | default | stop on ill-conditioned C |
 | `tolfacupx` | `1e3` | default | stop if sigma grows 1000x, signals sigma0 too small |
 
-`es.stop()` returns a possibly empty dict mapping each fired criterion to its
-value, assembled by `_CMAStopDict` (`evolution_strategy.py` lines 4140 to
-4269). It becomes non-empty when any of the following hold, namely `ftarget`,
-`maxfevals`, `maxiter`, `tolfacupx`, `tolx`, `tolfun`, `tolfunrel`,
-`tolfunhist`, `tolstagnation`, `tolxstagnation`, `tolupsigma`, `timeout`,
-`noeffectcoord` (a step of `0.2 sigma` no longer changes the mean in some
-coordinate), `noeffectaxis` (a step of `0.1 sigma` along a principal axis has
-no effect), `tolconditioncov`, `tolflatfitness`, or `callback`. The generator
-polls `es.stop()` inside `update_with_fitness` and, once non-empty, sets
-`self._terminated` and thereafter returns the incumbent design unchanged,
-which is the degenerate fine-tuning branch at `usd_generator.py` lines 761 to
-765.
+`es.stop()` returns a possibly empty dict mapping each fired criterion to its value, assembled by `_CMAStopDict` (`evolution_strategy.py` lines 4140 to 4269). It becomes non-empty when any of the following hold, namely `ftarget`, `maxfevals`, `maxiter`, `tolfacupx`, `tolx`, `tolfun`, `tolfunrel`, `tolfunhist`, `tolstagnation`, `tolxstagnation`, `tolupsigma`, `timeout`, `noeffectcoord` (a step of `0.2 sigma` no longer changes the mean in some coordinate), `noeffectaxis` (a step of `0.1 sigma` along a principal axis has no effect), `tolconditioncov`, `tolflatfitness`, or `callback`. The generator polls `es.stop()` inside `update_with_fitness` and, once non-empty, sets `self._terminated` and thereafter returns the incumbent design unchanged, which is the degenerate fine-tuning branch at `usd_generator.py` lines 761 to 765.
 
-In this run the quantisation analysed in Section 7 makes all 64 fitnesses
-identical once the population collapses, so the within-generation fitness range
-is zero. This triggers `tolfun` and `tolflatfitness`, which are the most
-plausible terminators, after which the search is frozen at the boundary
-design.
+In this run the quantisation analysed in Section 7 makes all 64 fitnesses identical once the population collapses, so the within-generation fitness range is zero. This triggers `tolfun` and `tolflatfitness`, which are the most plausible terminators, after which the search is frozen at the boundary design.
+
+DATED CORRECTION, 2026-10-28. The expectation above, that a collapsed population makes the within-generation fitness range zero and so triggers `tolfun`, holds for the two-dimensional run this section was written of and not for the four-dimensional search of the present runs. Their pose offsets are resolved to a thousandth of a radian and their fitness is a controlled evaluation whose noise dominates the late generations, the split-half rank correlation lying between -0.31 and 0.24 in the last ten generations of `copt_moral/2026-10-23_08-31-17`, `copt_moral/2026-10-26_04-55-55`, `quadruped_copt/2026-10-23_10-36-49` and `quadruped_copt/2026-10-26_04-55-55`. The current range of 80 noisy fitnesses then stays near 4.85 noise standard deviations however settled the search, and under pycma's defaults no checkpoint of the four runs reports any termination. `tolfun` also requires the history range, the best cost of each of the last `10 + 30 N / popsize` generations, eleven here, and `tolfunhist` tests that history range alone, so `tolfunhist` is the criterion that measures a change of fitness under noise (`evolution_strategy.py:4163-4173`, `:2657-2669`) [2]. pycma's `tolx` additionally requires the signed evolution path, scaled by sigma, to lie below the threshold, so a negative component always passes (`evolution_strategy.py:4157-4159`), and `stop()` re-tests within an iteration only with `check_in_same_iteration=True` (`:993-1001`). Tolerances of `tolx` 0.03 and `tolfun` and `tolfunhist` 1.0 for the biped and of `tolx` 0.05 and 0.3 for the quadruped, half each robot's smallest length quantum in the unit box and three evaluation noise standard deviations, are derived and checked against `stop()` on every checkpoint in `tron1-rl-isaaclab-cozum/plans/copt_training_refinement.md` section 3, from the scripts in `tron1-rl-isaaclab-cozum/context/artefacts/copt_training_refinement-2026-10-28/`.
+
+Addition of 2026-10-28, the same day. The tolerances above were applied in code, set per robot by `BipedCMAESCfg` and `QuadrupedCMAESCfg` in `tron1-rl-isaaclab-cozum/co_optimisation/co_optimisation/config/cmaes_cfg.py` and passed to `CMAESDesignGenerator` as constructor arguments, which leave pycma's defaults where unset. A strategy restored from a checkpoint keeps the options it was made with, so runs begun before that date resume without them.
 
 ## 6. How sigma and the covariance evolve, and how they collapse
 
-Cumulative step-size adaptation updates the global step-size by comparing the
-length of the conjugate evolution path with its expected length under random
-selection,
+Cumulative step-size adaptation updates the global step-size by comparing the length of the conjugate evolution path with its expected length under random selection,
 
 ```text
 sigma_{g+1} = sigma_g * exp( (c_sigma / d_sigma) * ( ||p_sigma|| / E||N(0,I)|| - 1 ) ).
 ```
 
-Positively correlated selection steps lengthen `p_sigma` and grow sigma, while
-anti-correlated or short steps shorten it and shrink sigma. The covariance
-matrix adapts by the rank-one update from `p_c` and the rank-mu update from
-the current selection scatter, with active negative weights contracting C in
-unfavourable directions.
+Positively correlated selection steps lengthen `p_sigma` and grow sigma, while anti-correlated or short steps shorten it and shrink sigma. The covariance matrix adapts by the rank-one update from `p_c` and the rank-mu update from the current selection scatter, with active negative weights contracting C in unfavourable directions.
 
-The collapse to a single point proceeds as follows. Once the mean reaches the
-upper bound, the rank-based selection can no longer pull it further, so the
-mean shifts become short and lose temporal correlation. Then `||p_sigma||`
-falls below `E||N(0,I)||` and sigma decays geometrically, while the rank-mu and
-rank-one updates contract C around the incumbent. The sampling ellipsoid
-shrinks toward a point, and the per-individual spread tends to zero, which is
-exactly the zero-variety endpoint observed in the final CSV. The
-quantisation accelerates this by zeroing the apparent fitness differences,
-which removes the selection gradient entirely.
+The collapse to a single point proceeds as follows. Once the mean reaches the upper bound, the rank-based selection can no longer pull it further, so the mean shifts become short and lose temporal correlation. Then `||p_sigma||` falls below `E||N(0,I)||` and sigma decays geometrically, while the rank-mu and rank-one updates contract C around the incumbent. The sampling ellipsoid shrinks toward a point, and the per-individual spread tends to zero, which is exactly the zero-variety endpoint observed in the final CSV. The quantisation accelerates this by zeroing the apparent fitness differences, which removes the selection gradient entirely.
 
 ## 7. Statistical analysis of the design trajectory
 
-Method. The CSVs at
-`/ws/IsaacLab/logs/rsl_rl/sf_copt/2026-06-26_05-26-28/designs/link_lengths_<iter>.csv`
-carry no header. The five columns are `idx, thigh_R, thigh_L, knee_R, knee_L`,
-each link a string-encoded `{x,y,z}` dict, and only `z` varies. `thigh_R`
-equals `thigh_L` since both are driven by `thigh_length_scale`, and `knee_R`
-equals `knee_L`, the shank, driven by `shank_length_scale`. The script
-`scratchpad/analyze.py` parses the dicts with `ast.literal_eval` and computes
-the per-iteration mean and standard deviation of thigh z and shank z across
-the 64 individuals. Baseline thigh z is 0.25 and shank z is 0.30, with range
-scale `(0.85, 1.15)`, so thigh z lies in `[0.2125, 0.2875]` and shank z in
-`[0.255, 0.345]` before the 2-decimal rounding.
+Method. The CSVs at `/ws/IsaacLab/logs/rsl_rl/sf_copt/2026-06-26_05-26-28/designs/link_lengths_<iter>.csv` carry no header. The five columns are `idx, thigh_R, thigh_L, knee_R, knee_L`, each link a string-encoded `{x,y,z}` dict, and only `z` varies. `thigh_R` equals `thigh_L` since both are driven by `thigh_length_scale`, and `knee_R` equals `knee_L`, the shank, driven by `shank_length_scale`. The script `scratchpad/analyze.py` parses the dicts with `ast.literal_eval` and computes the per-iteration mean and standard deviation of thigh z and shank z across the 64 individuals. Baseline thigh z is 0.25 and shank z is 0.30, with range scale `(0.85, 1.15)`, so thigh z lies in `[0.2125, 0.2875]` and shank z in `[0.255, 0.345]` before the 2-decimal rounding.
 
 Table, mean and standard deviation of link z over the 64 individuals.
 
@@ -222,149 +244,129 @@ Table, mean and standard deviation of link z over the 64 individuals.
 
 Three findings emerge.
 
-1. Growing spread during 0 to 8000. The standard deviation rises from zero at
-   iter 119, through roughly 0.004 to 0.005 at iter 959, to roughly 0.021 for
-   thigh and 0.028 for shank at iter 7799. This is the
-   `_sample_scales_v2(rng, scale)` widening, where
-   `scale = 0.95 * (g / (n - s)) + 0.05` opens from 5 percent of the full
-   range to nearly 100 percent across the random phase. At iter 7799 the thigh
-   spans 0.22 to 0.29 and the shank spans 0.26 to 0.34, essentially the full
-   range. This growing morphology distribution would by itself inflate the
-   plotted training variance over the first 8000 iterations, which is relevant
-   to objective 1.
+1. Growing spread during 0 to 8000. The standard deviation rises from zero at iter 119, through roughly 0.004 to 0.005 at iter 959, to roughly 0.021 for thigh and 0.028 for shank at iter 7799. This is the `_sample_scales_v2(rng, scale)` widening, where `scale = 0.95 * (g / (n - s)) + 0.05` opens from 5 percent of the full range to nearly 100 percent across the random phase. At iter 7799 the thigh spans 0.22 to 0.29 and the shank spans 0.26 to 0.34, essentially the full range. This growing morphology distribution would by itself inflate the plotted training variance over the first 8000 iterations, which is relevant to objective 1.
 
-2. Collapse of the standard deviation after 8000. Once CMA-ES takes over, the
-   spread collapses almost immediately. By iter 10439 the shank standard
-   deviation is already zero and the thigh is near 0.002, and from iter 19799
-   onward both standard deviations are exactly zero. The population is a single
-   repeated design.
+2. Collapse of the standard deviation after 8000. Once CMA-ES takes over, the spread collapses almost immediately. By iter 10439 the shank standard deviation is already zero and the thigh is near 0.002, and from iter 19799 onward both standard deviations are exactly zero. The population is a single repeated design.
 
-3. Drift of the mean to the upper bound. The mean thigh z moves from about
-   0.25 to about 0.28, and the mean shank z moves from 0.30 to 0.34. The shank
-   value 0.34 equals `round(0.30 * 1.15, 2)`, the rounded upper bound. The
-   thigh value 0.28 sits one rounding bin below the rounded upper bound 0.29
-   equal to `round(0.25 * 1.15, 2)`, consistent with a CMA-ES mean pushed to a
-   thigh scale near 1.12 to 1.14 and then quantised. Both parameters are pinned
-   at or just below their maxima rather than at an interior optimum.
+3. Drift of the mean to the upper bound. The mean thigh z moves from about 0.25 to about 0.28, and the mean shank z moves from 0.30 to 0.34. The shank value 0.34 equals `round(0.30 * 1.15, 2)`, the rounded upper bound. The thigh value 0.28 sits one rounding bin below the rounded upper bound 0.29 equal to `round(0.25 * 1.15, 2)`, consistent with a CMA-ES mean pushed to a thigh scale near 1.12 to 1.14 and then quantised. Both parameters are pinned at or just below their maxima rather than at an interior optimum.
 
-Quantisation evidence. At iter 10439 the only distinct thigh values are
-`{0.28, 0.29}` and the only distinct shank value is `{0.34}`. From iter 19799
-the distinct sets are `{0.28}` and `{0.34}`. The 2-decimal rounding in
-`_compute_link_extents` (`usd_generator.py` line 372,
-`extents[link] = {key: round(val, 2) for ...}`) bins z to a 1-centimetre grid.
-On a baseline of 0.25 to 0.30 metres, one bin is 4 percent of the link length,
-which is larger than the entire late-stage CMA-ES spread, so any residual
-genotype variety is erased before it reaches the simulator and the fitness.
+Quantisation evidence. At iter 10439 the only distinct thigh values are `{0.28, 0.29}` and the only distinct shank value is `{0.34}`. From iter 19799 the distinct sets are `{0.28}` and `{0.34}`. The 2-decimal rounding in `_compute_link_extents` (`usd_generator.py` line 372, `extents[link] = {key: round(val, 2) for ...}`) bins z to a 1-centimetre grid. On a baseline of 0.25 to 0.30 metres, one bin is 4 percent of the link length, which is larger than the entire late-stage CMA-ES spread, so any residual genotype variety is erased before it reaches the simulator and the fitness.
 
 ## 8. Diagnosis, why exploration is poor
 
-The collapse has two compounding causes, an optimisation-theory cause and a
-discretisation cause, layered on a scheduling cause.
+The collapse has two compounding causes, an optimisation-theory cause and a discretisation cause, layered on a scheduling cause.
 
-1. Boundary-dominated initialisation. `sigma0 = 0.75` on a unit box is three to
-   four times the recommended value, and even after the maxstd cap to 0.333 the
-   initial distribution piles mass on the bounds. Combined with a fitness that
-   rewards larger legs, the mean walks to the upper bound and the saturating
-   `BoundTransform` keeps it valid there, so the search converges to a corner of
-   the box rather than to an interior optimum. This is the single most damaging
-   factor, since it determines where the search goes.
+1. Boundary-dominated initialisation. `sigma0 = 0.75` on a unit box is three to four times the recommended value, and even after the maxstd cap to 0.333 the initial distribution piles mass on the bounds. Combined with a fitness that rewards larger legs, the mean walks to the upper bound and the saturating `BoundTransform` keeps it valid there, so the search converges to a corner of the box rather than to an interior optimum. This is the single most damaging factor, since it determines where the search goes.
 
-2. Quantisation that destroys sub-centimetre variety. The `round(val, 2)` in
-   `_compute_link_extents` snaps every individual to a 1-centimetre grid. Late
-   CMA-ES proposes variations of a few millimetres, all of which round to the
-   same value, so the 64 individuals become identical and the fitness becomes
-   flat. A flat fitness removes the selection gradient and triggers `tolfun`
-   and `tolflatfitness`, freezing the optimiser.
+2. Quantisation that destroys sub-centimetre variety. The `round(val, 2)` in `_compute_link_extents` snaps every individual to a 1-centimetre grid. Late CMA-ES proposes variations of a few millimetres, all of which round to the same value, so the 64 individuals become identical and the fitness becomes flat. A flat fitness removes the selection gradient and triggers `tolfun` and `tolflatfitness`, freezing the optimiser.
 
-3. Range too narrow. The CMA-ES range `(0.85, 1.15)` is only plus or minus 15
-   percent. Against a 1-centimetre quantisation grid this leaves only a handful
-   of distinct thigh values and a handful of distinct shank values, which is
-   too coarse a lattice for a covariance-adapting optimiser to navigate.
+3. Range too narrow. The CMA-ES range `(0.85, 1.15)` is only plus or minus 15 percent. Against a 1-centimetre quantisation grid this leaves only a handful of distinct thigh values and a handful of distinct shank values, which is too coarse a lattice for a covariance-adapting optimiser to navigate.
 
-4. Cold restart after an unrelated random phase. CMA-ES initialises fresh at
-   mean 0.5 and sigma 0.75 only after 8000 iterations during which the policy
-   was trained on a wide and growing random design distribution. The policy is
-   therefore adapted to a broad distribution of morphologies, not to the mean
-   design, so the early CMA-ES fitness signal is biased and noisy, which is the
-   morphological-innovation-protection problem of Cheney et al. 2018. The
-   late-start `toggle` flips to true designs with no warm transfer of the
-   distribution that CMA-ES should start from.
+4. Cold restart after an unrelated random phase. CMA-ES initialises fresh at mean 0.5 and sigma 0.75 only after 8000 iterations during which the policy was trained on a wide and growing random design distribution. The policy is therefore adapted to a broad distribution of morphologies, not to the mean design, so the early CMA-ES fitness signal is biased and noisy, which is the morphological-innovation-protection problem of Cheney and colleagues [10]. The late-start `toggle` flips to true designs with no warm transfer of the distribution that CMA-ES should start from.
 
-5. No noise handling and no restart. The generator uses the bare
-   `CMAEvolutionStrategy`, which cannot restart, since
-   `evolution_strategy.py` lines 1070 to 1071 raise a `ValueError` if
-   `restarts` is requested on the class. Restarts and population growth are
-   available only through `cma.fmin` or `cma.fmin2` with `restarts` and
-   `incpopsize=2` for IPOP, and the `bipop` option for BIPOP. Noisy fitness is
-   handled by `cma.optimization_tools.NoiseHandler`
-   (`optimization_tools.py` line 528), which is not wired in. Without these the
-   first premature collapse is permanent.
+5. No noise handling and no restart. The generator uses the bare `CMAEvolutionStrategy`, which cannot restart, since `evolution_strategy.py` lines 1070 to 1071 raise a `ValueError` if `restarts` is requested on the class. Restarts and population growth are available only through `cma.fmin` or `cma.fmin2` with `restarts` and `incpopsize=2` for IPOP, and the `bipop` option for BIPOP. Noisy fitness is handled by `cma.optimization_tools.NoiseHandler` (`optimization_tools.py` line 528), which is not wired in. Without these the first premature collapse is permanent.
 
 ## 9. Recommended initialisation and fixes
 
 Recommended CMA-ES initialisation for the `[0,1]^2` encoding.
 
-- `sigma0 = 0.25`, near one quarter of the unit range, so that `x0 ± 2 sigma0`
-  brackets the box without overflowing it. A value in `[0.2, 0.3]` is
-  acceptable, and `0.3` is the upper limit imposed anyway by the maxstd cap.
-- Initial mean `x0 = np.full(2, 0.5)`, the bias-free centre, which maps to
-  scale 1.0 and is the baseline morphology. Retain this, since the centre is
-  the correct prior when no informative guess exists. If a warm start from the
-  best random-phase designs is desired, seed `x0` with the normalised centroid
-  of the top random-phase individuals, or use `es.inject` for that centroid.
-- Keep `bounds = [zeros(2), ones(2)]`, and consider setting `BoundaryHandler`
-  explicitly to make the choice visible. `BoundTransform`, the current default,
-  is the right choice for a tight box with active bounds, so the fix is to
-  document it rather than change it.
+- `sigma0 = 0.25`, near one quarter of the unit range, so that `x0 ± 2 sigma0` brackets the box without overflowing it. A value in `[0.2, 0.3]` is acceptable, and `0.3` is the upper limit imposed anyway by the maxstd cap.
+- Initial mean `x0 = np.full(2, 0.5)`, the bias-free centre, which maps to scale 1.0 and is the baseline morphology. Retain this, since the centre is the correct prior when no informative guess exists. If a warm start from the best random-phase designs is desired, seed `x0` with the normalised centroid of the top random-phase individuals, or use `es.inject` for that centroid.
+- Keep `bounds = [zeros(2), ones(2)]`, and consider setting `BoundaryHandler` explicitly to make the choice visible. `BoundTransform`, the current default, is the right choice for a tight box with active bounds, so the fix is to document it rather than change it.
 
 Range and quantisation fixes, which matter as much as `sigma0`.
 
-- Remove or greatly reduce the `round(val, 2)` quantisation in
-  `_compute_link_extents`. Rounding to 4 decimals, or no rounding at all, keeps
-  sub-centimetre variety so that the fitness retains a selection gradient and
-  CMA-ES does not see flat fitness.
-- Widen `CMAES_PARAM_RANGES` beyond plus or minus 15 percent, for example to
-  `(0.75, 1.25)` or wider, so the optimum is more likely interior and the
-  effective lattice after any rounding is finer.
+- Remove or greatly reduce the `round(val, 2)` quantisation in `_compute_link_extents`. Rounding to 4 decimals, or no rounding at all, keeps sub-centimetre variety so that the fitness retains a selection gradient and CMA-ES does not see flat fitness.
+- Widen `CMAES_PARAM_RANGES` beyond plus or minus 15 percent, for example to `(0.75, 1.25)` or wider, so the optimum is more likely interior and the effective lattice after any rounding is finer.
 
 Algorithmic and scheduling fixes.
 
-- Consider `CMA_stds` to give the two coordinates different initial step-sizes
-  if thigh and shank have different sensitivities, since `CMA_stds` multiplies
-  `sigma0` per coordinate and is held in `sigma_vec` outside C.
-- Wrap `tell` in `cma.NoiseHandler`, or lengthen `ea_update_interval`, so each
-  individual completes enough episodes for a low-variance fitness estimate
-  before the rank-based update.
-- For multimodal gait regimes, route the outer loop through `cma.fmin2` with
-  `restarts` and `incpopsize=2` for IPOP, or the `bipop` option, so a premature
-  collapse is recovered by a larger restart rather than frozen.
-- Increase `popsize` above `num_individuals` only if the environment capacity
-  allows, since larger lambda improves global search at the cost of more
-  simulation per generation. The present `popsize = 64` is already generous for
-  `N = 2`, so the binding constraints here are `sigma0`, the quantisation, and
-  the range, not the population size.
+- Consider `CMA_stds` to give the two coordinates different initial step-sizes if thigh and shank have different sensitivities, since `CMA_stds` multiplies `sigma0` per coordinate and is held in `sigma_vec` outside C.
+- Wrap `tell` in `cma.NoiseHandler`, or lengthen `ea_update_interval`, so each individual completes enough episodes for a low-variance fitness estimate before the rank-based update.
+- For multimodal gait regimes, route the outer loop through `cma.fmin2` with `restarts` and `incpopsize=2` for IPOP, or the `bipop` option, so a premature collapse is recovered by a larger restart rather than frozen.
+- Increase `popsize` above `num_individuals` only if the environment capacity allows, since larger lambda improves global search at the cost of more simulation per generation. The present `popsize = 64` is already generous for `N = 2`, so the binding constraints here are `sigma0`, the quantisation, and the range, not the population size.
+
+Correction of 2026-10-30. The recommendation above to retain `x0 = 0.5` rested on the centre mapping to scale 1.0, which holds only while the range is symmetric about the baseline morphology. Under the quadruped's range of 0.35 to 2.00 the centre maps to 1.175, and the random phase prior, which also widened about the centre, moved every early design there (`../context/copt.md` section 16). The initial mean is now the normalised initial design of the baseline MJCF, about 0.394 for that range and still 0.5 for every symmetric one, and the random phase box widens about the same point (`tron1-rl-isaaclab-cozum/co_optimisation/co_optimisation/runners/usd_generator.py:713-731`, `:943`). The reasoning that the bias-free centre is correct when no informative guess exists still stands, but the baseline morphology on which the policy first trains is such a guess.
 
 ## 10. Citations
 
-- Hansen, N. (2016). The CMA Evolution Strategy, A Tutorial. arXiv:1604.00772.
-  Source of the `sigma0` quarter-of-range rule, the `x0 ± 3 sigma0` expected
-  optimum statement, the CSA step-size update, and the default hyperparameter
-  table.
-- Hansen, N., Akimoto, Y., Baudis, P. (2024). CMA-ES/pycma on GitHub, package
-  `cma` version 4.4.4. https://github.com/CMA-ES/pycma. Behaviour confirmed in
-  the installed source under `/usr/local/lib/python3.11/dist-packages/cma`,
-  specifically `options_parameters.py` for option defaults including
-  `BoundaryHandler='BoundTransform'` and `maxstd_boundrange='1/3'`,
-  `evolution_strategy.py` lines 1129 to 1161, 1350, 1506 to 1545, 2963, and
-  4140 to 4269 for boundary-handler instantiation, the maxstd cap, and the
-  stop criteria, `boundary_handler.py` line 454 for `BoundTransform`, and
-  `optimization_tools.py` line 528 for `NoiseHandler`.
-- pycma API documentation,
-  https://cma-es.github.io/apidocs-pycma/cma.evolution_strategy.CMAEvolutionStrategy.html.
-  Source of the statement that variables should be scaled so a single standard
-  deviation is useful and the optimum lies within about `x0 ± 3*sigma0`.
-- Cheney, N., Bongard, J., SunSpiral, V., Lipson, H. (2018). Scalable
-  co-optimization of morphology and control in embodied machines.
-  J. R. Soc. Interface 15:20170937. Source of the
-  morphological-innovation-protection argument relevant to the cold-restart
-  diagnosis.
+The citations formerly listed here were moved on 2026-10-26 into the numbered bibliography of section 15, which closes the document, and are cited in the text by bracketed number.
+
+## 11. The fitness CMA-ES receives, and the controlled evaluation planned to replace it (added 2026-10-22)
+
+Recorded for `../tron1-rl-isaaclab-cozum/plans/cmaes_evaluation.md`, which plans the remedy. The sections above concern the search distribution, and this one concerns the number each candidate is ranked by.
+
+The runner ranks designs by the mean return of the training episodes each completed during the generation (`tron1-rl-isaaclab-cozum/co_optimisation/co_optimisation/runners/copt_on_policy_runner.py:369-384`, `:801-810`). Eight properties of the tree make those returns incomparable across the designs of one generation, the performance-driven terrain level of each environment, the terrain column fixed by environment index, the per-environment commands and heading control, the curricula that move the reward within a generation, the per-environment initial states, the exploratory actions, the unequal episode counts and the random pushes. The plan states each with its citation in its section 1.
+
+The terrain column coupling is exact. Isaac Lab gives environment `e` column `floor(e / (num_envs / num_cols))` and the runner gives it design `e % N`, so at 4096 environments, 64 columns and 256 designs, design `k` visits only columns `4j + k // 64`. The seven sub-terrains occupy columns 0 to 19 (flat), 20 to 25, 26 to 31, 32 to 35, 36 to 38, 39 to 51 and 52 to 63, and designs 192 to 255 never meet inverted stairs.
+
+The run `copt_moral/2026-10-21_07-16-23`, 256 designs, interval 400 and late start 6000, collected an iteration in a median 3.14 s and learned in 1.07 s after the hand-over, against 4.58 s and 1.23 s before it, so a generation takes about 1684 s. Its event file medians are preserved at `../tron1-rl-isaaclab-cozum/context/artefacts/copt_moral-2026-10-21_07-16-23-fitness-evaluation/timing_summary.csv`.
+
+The categorical generator starts far narrower than its configuration suggests. `CatCMAwM` of `cmaes` 0.13.1 samples `N(m, sigma^2 A C A)` and initialises `C` to `diag(1/144)` on the unit box, so `sigma0 = 0.25` gives a per-coordinate standard deviation of 0.021, measured at 0.020 to 0.021 over 4000 draws in `isaac-lab-base-shreyas-gpu0`, against 0.25 for the `cma` generators. Sections 2 and 9 above, which treat `sigma0` for `cma`, do not apply to it.
+
+Two defects stand in the generator and the runner. A refused design is replaced by the last feasible one while CMA-ES is told the fitness for the refused genotype (`tron1-rl-isaaclab-cozum/co_optimisation/co_optimisation/runners/usd_generator.py:642-645`). And once `es.stop()` fires, `generate_population` returns None (`usd_generator.py:893-897`), which the runner's link length dump and `save` then dereference.
+
+Dated note of 2026-10-22, later the same day, qualifying the paragraph above on the terrain column coupling. The coupling is exact at 256 designs, the population of the run it was read from, and it vanishes at the default of 64 designs (`tron1-rl-isaaclab-cozum/scripts/rsl_rl/train.py:72-77`), which the user chose so that each of the 64 instances of a design stands in its own terrain column and every design meets every column once. The user also states the purpose of the late start, that CMA-ES begins only after the curricula and the policy's performance on random designs have settled, so that it sees a constant environment and curriculum state. In run `copt_moral/2026-10-21_07-16-23` the command and push curricula had reached their configured limits by iteration 2000, plus or minus 1.5, 1.0 and 1.35 for the biped, while the linear and angular tracking widths were still narrowing at iteration 6000, 0.151 and 0.279, a drift common to every design of a generation. The plan accordingly retires the training-derived fitness outright, evaluating over the settled command ranges for 4 s, about 3.0 per cent of a 200 iteration generation, and its section 1 states six confounds rather than the eight listed above, the column coupling being answered by the 64 design layout and the reward drift by the late start.
+
+Dated note of 2026-10-22, on the application of `tron1-rl-isaaclab-cozum/plans/cmaes_evaluation.md`, whose section 5 records it. The controlled evaluation is now the only fitness CMA-ES receives, the training accumulators having been removed. The second standing defect of this section is resolved. A terminated search now keeps its last population in the scene and the swap re-applies it, so training continues on the final designs and `save` never meets a None population (`tron1-rl-isaaclab-cozum/co_optimisation/co_optimisation/runners/copt_on_policy_runner.py:722-729`). The first, the fitness of a refused design told against its genotype, stands and is visible as the `feasible` column of the design logs. At the end of training the final population is evaluated once more and exported to `designs/optimised/`, each individual's MJCF, the MJCF of the recommended design, a table and `final_results.txt` naming the best individual. Smoke tests at 1024 environments measured the evaluation at 35 to 44 s on GPUs shared with two training jobs, and gave split-half rank correlations of 0.94 to 0.99 for a five iteration biped policy whose every instance fell, and of -0.14 to 0.82 for a quadruped whose instances nearly all survived, so that its designs were barely separated.
+
+## 12. The first full run of the controlled evaluation, and why its fitness falls (added 2026-10-23)
+
+Run `copt_moral/2026-10-22_10-07-12` is a TRON1 sole foot co-optimisation (`SFCoptBlindRoughEnvCfg`) with an update interval of 400 iterations and a late start at 6000 (`params/copt_agent.yaml:75-76`), read from `designs/cmaes_history.csv` and its TensorBoard record over generations 15 to 25, iterations 6399 to 10399. The mean fitness rose from 91.2 to a peak of 93.6 at generation 18 and fell to 85.5 by generation 25, while the evaluated survival stayed between 0.96 and 0.99 and the evaluated linear and yaw tracking errors fell from 0.098 to 0.082 m/s and from 0.419 to 0.372 rad/s. The fall is therefore not a worse gait.
+
+It is the tracking kernel curriculum. The linear and angular tracking widths were still narrowing throughout the search, from 0.163 to 0.095 and from 0.302 to 0.195, because `reduce_tracking_rewards_std` keeps firing until a width reaches 0.09 (`../tron1-rl-isaaclab-cozum/environments/environments/tasks/locomotion/mdp/curriculums.py:287-311`). The evaluation steps the environment through the reward manager, so it scores every generation at the width current at that moment (`../tron1-rl-isaaclab-cozum/co_optimisation/co_optimisation/runners/copt_on_policy_runner.py:886-899`). The widths held at 0.143 and 0.265 over generations 17 to 19, where fitness peaked, and narrowed in every later generation. Over the same span the tracking terms of the training reward, rescaled to four seconds, fell from 77.0 to 70.8 while the remaining terms stayed between 10.4 and 11.4, against a fitness fall of 8.2. Across the eleven generations the fitness correlates with the training `Train/mean_reward` at 0.86, with the training linear tracking term at 0.92, with the linear width at 0.84, and positively with the tracking error at 0.66, the last sign confirming that fitness fell as tracking improved.
+
+The consequence is limited. CMA-ES ranks within a generation and every individual of a generation is scored at the same width, so the shift is common to the population and does not bias selection, but the fitness is not comparable across generations, which section 11's premise of a constant curriculum state at the late start had assumed. A second finding matters more. The split-half rank correlation fell from 0.55 at generation 15 to between -0.12 and 0.15 from generation 20, with a within-generation fitness standard deviation of 0.8 to 1.1, so from that point the evaluation no longer separates designs and the search moves on noise. CMA-ES's step size stayed between 0.21 and 0.25 throughout, consistent with an absent signal. The shank shortening to a scale of 0.95 and the knee bend offset reaching -0.105 were mostly established over generations 16 to 19, when the correlation was 0.19 to 0.56.
+
+The per row plots index the terrain difficulty. This run's generator has 5 rows and 80 columns with curriculum enabled and a difficulty range of 0 to 1, so row r carries a difficulty in roughly [r/5, (r+1)/5], row 4 being the hardest, while the column selects the sub terrain type, flat at a proportion of 0.3, the two pyramid slopes at 0.1 each, the two pyramid stairs at 0.05 each, waves and random rough at 0.2 each (`params/env.yaml:278-368`). The training terrain level averaged about 1.5, so rows 3 and 4 are seldom met in training, which is why their evaluated survival, 0.95 to 0.99 and 0.90 to 0.99, is the lowest.
+
+Addition of 2026-10-23, the convergence and the centring of the fitness in the same run. A regression of each generation's 80 fitness values on the four design parameters, linear and squared terms with standardised inputs, against 300 permutations, gives an $R^2$ of 0.71 at generation 15, falling to 0.44 at generation 19, 0.21 at generation 23 and 0.11 at generation 25, the last not distinguishable from chance (p = 0.38). Every squared coefficient of the early generations is negative and fitness correlates with distance from the population mean at −0.75 to −0.54 over generations 15 to 19, so fitness fell in every direction away from the population. Meanwhile the standard deviation of the thigh scale across the population fell from 0.106 to 0.022 and of the shank scale from 0.107 to 0.018, while the step size pycma reports stayed between 0.21 and 0.25, the covariance shrinking instead. The collapse of the split-half correlation is therefore largely the loss of between-design merit variance under convergence, and the curvature centred on the mean is consistent both with a genuine optimum and with a policy specialised to its training population, which a frozen policy probe would separate. Within a generation the fitness follows survival (0.40 to 0.74) and linear tracking error (−0.55 to −0.88) more than yaw error. The analysis, the derivation of the split-half statistic as a reliability, and the resulting plan are in `../tron1-rl-isaaclab-cozum/plans/copt_improvement.md` sections 3 and 5.
+
+Addition of 2026-10-23, the evidence that the widths caused the fall, and the layout of the evaluation. A per generation table of the same run, generations 15 to 27 ([../tron1-rl-isaaclab-cozum/context/artefacts/copt_moral-2026-10-22_10-07-12-cmaes/evidence_by_generation.csv](../tron1-rl-isaaclab-cozum/context/artefacts/copt_moral-2026-10-22_10-07-12-cmaes/evidence_by_generation.csv)), shows three phases. The fitness held its peak while the widths were constant over generations 17 to 19, fell to 85.5 while they narrowed over generations 20 to 25, and rose again by 1.6 once they came to rest at 0.095 and 0.195, the yaw error improving. Across the thirteen generations the fitness correlates with the linear width at 0.89, with the measured tracking terms of training at 0.93 and with survival at −0.19, and between generation 18 and generation 24 the fitness fell by 8.4 while the measured tracking terms of training fell by 6.0 and all other terms by 0.3. The remedy holds the widths at their configured starting value of 0.4 during evaluation, not the floor of 0.09, at which the yaw kernel would pay nothing at the run's yaw error. The same session established that the single pass evaluation applied on 2026-10-22 saw each terrain column at only one difficulty per generation, instance `j` standing in row `(j + g) mod 5`, so each design met 80 of the 400 cells. The evaluation is revised to five passes, one per row, every column holding one instance of every design in every pass, at about 265 s per generation. Both changes are planned in `../tron1-rl-isaaclab-cozum/plans/copt_improvement.md` sections 2 and 3 and the layout is written into `../tron1-rl-isaaclab-cozum/plans/cmaes_evaluation.md` section 3.1.
+
+Refinement of the same date, the column rule for any population. One generation must visit every column in every row, so with `m` instances per design and `C` columns the evaluation makes `P = ceil(C / m)` column passes per row, `R P` resets in all, instance `j` of column pass `q` standing in column `floor((j P + q) C / (P m))`. Checked for `m` of 1, 16, 30, 40, 48, 64, 80 and 100 against 80 columns and for 80 against 64, every case covers every column, keeps the instances of one pass in distinct columns whenever `m <= C`, and spreads the columns visited twice evenly across the grid. With more instances than columns the rule gives one column pass in which the extra instances repeat evenly spread columns. No rotation across generations remains, so every generation is scored on the same cells. Planned in `../tron1-rl-isaaclab-cozum/plans/copt_improvement.md` sections 3.1 and 3.7 and written into `../tron1-rl-isaaclab-cozum/plans/cmaes_evaluation.md` section 3.1.
+
+## 13. The five pass evaluation applied, and its smoke test (added 2026-10-23)
+
+Section 3 of [tron1-rl-isaaclab-cozum/plans/copt_improvement.md](../tron1-rl-isaaclab-cozum/plans/copt_improvement.md) and with it edit E6 of `cmaes_evaluation.md` in its five pass form were applied on 2026-10-23. Instance `j` of every design stands in column `floor((j P + q) C / (P m))` in column pass `q` of every difficulty row, `P = ceil(C / m)`, so each generation covers all rows and all columns, the commands are a Latin hypercube of `R P m` points, one per visited cell, the fitness is the mean return over all visited cells, and the split-half correlation compares the even and the odd columns. Every narrowed tracking width is held at the value the reward configuration gave it when the runner was built and restored afterwards, which removes the confound of section 12.
+
+A CPU check of the column rule found every column visited in each of the cases 80, 40, 48, 64, 100, 16 and 1 instances on 80 columns and 80 instances on 64, with distinct columns within a pass whenever the instances do not exceed the columns. Smoke runs at 1024 environments and 16 designs, 64 instances on the 80 column terrain and therefore 10 passes, ran with the late start at 4, the interval at 2 and 8 iterations, beside the user's own training jobs. The direct architecture of `copt.md` section 12 evaluated two generations and the final export on both robots and exited without a traceback. The biped's evaluation took 393 s and 260 s, its survival was zero for the untrained policy and its split-half value 0.997 in every generation, which on 16 designs is a single adjacent swap of ranks and reflects how deterministic an untrained fall is. The quadruped's took 372 s and 230 s, with survival 0.985 and split-half values of 0.94, 0.87 and 0.89. All five `eval/return_row_<r>` and `eval/survival_row_<r>` keys were logged. The MoRAL architecture then ran the same schedule on both robots and also exited without a traceback, the biped with split-half values of 1.000 and 0.997 and an estimator loss of 0.004 to 0.007, the quadruped with 0.94 and survival 0.985. The log summaries, the launch script and the CPU check are kept in [../tron1-rl-isaaclab-cozum/context/artefacts/copt_improvement-2026-10-23-smoke/](../tron1-rl-isaaclab-cozum/context/artefacts/copt_improvement-2026-10-23-smoke/). The actor input was 520 wide for the biped and 696 for the quadruped under both architectures, which is correct and contradicts check 2 of the plan's section 7, since the MoRAL actor reads the estimate of `morphologyObs` in place of `morphologyObs` itself and the two are equally wide. The width fix itself was not printed in these runs, the starting widths being 0.4 and the curriculum not having narrowed them within 8 iterations, so check 3 of the plan's section 7 remains to be read from a full run.
+
+## 14. The fall of the split-half correlation under the five pass evaluation (added 2026-10-26)
+
+Two full runs used the five pass evaluation of section 13, `copt_moral/2026-10-23_08-31-17` for the TRON1 biped over generations 15 to 46 and `quadruped_copt/2026-10-23_10-36-49` for the quadruped over generations 15 to 40, both with 80 designs, an interval of 400 and a late start at 6000. Their logs are kept in [artefacts/copt_moral-2026-10-23_08-31-17-cmaes/](artefacts/copt_moral-2026-10-23_08-31-17-cmaes/) and [artefacts/quadruped_copt-2026-10-23_10-36-49-cmaes/](artefacts/quadruped_copt-2026-10-23_10-36-49-cmaes/). In both the mean fitness rose and the population spread collapsed, yet the split-half rank correlation fell, in the biped from 0.61 at generation 15 to values between −0.17 and 0.24 from generation 28, and in the quadruped from 0.94 to −0.18 and −0.01 at generations 39 and 40.
+
+The fall is the loss of design signal and not a degradation of the evaluation. By section 3.4 of `../tron1-rl-isaaclab-cozum/plans/copt_improvement.md` the split-half value fixes the full reliability, so each generation's fitness variance divides into a design part, $\rho_{full}\,\mathrm{var}(F)$, and a noise part, $(1-\rho_{full})\,\mathrm{var}(F)$, the split being computed over even and odd columns (`../tron1-rl-isaaclab-cozum/co_optimisation/co_optimisation/runners/copt_on_policy_runner.py:964-969`). The noise standard deviation stays nearly constant through each run, 0.25 to 0.38 for the biped from generation 17 and 0.08 to 0.25 for the quadruped, while the design standard deviation falls from 0.82 to between 0 and 0.22 in the biped and from 1.17 to between 0 and 0.08 in the quadruped. The evaluation is as precise at the end as at the start, and only the differences it is asked to resolve have shrunk. A quadratic regression of fitness on the four parameters against 300 permutations confirms it, its $R^2$ falling from 0.81 to about 0.15 in the biped and from 0.86 to 0.04 in the quadruped, indistinguishable from chance at the end. The decomposition and its script are in [artefacts/copt-2026-10-23-split-half/](artefacts/copt-2026-10-23-split-half/).
+
+Two mechanisms remove the signal. The first is convergence, the population standard deviation of each parameter falling from about 0.21 of its range at generation 15 to 0.03 to 0.05 in the biped and to 0.006 to 0.04 in the quadruped, and near an optimum merit differences shrink at least as fast as distance. The second is the boundary. The quadruped's thigh and shank scales converged to their lower bound of 0.75 and both robots' knee bend offsets to their lower bound of −0.25 (`../tron1-rl-isaaclab-cozum/co_optimisation/co_optimisation/runners/usd_generator.py:432-435`), and by generation 40 between 81 and 84 per cent of quadruped designs lie within 1 per cent of the range from the bound in each of those three coordinates, so they are nearly identical bodies. `BoundTransform` (`usd_generator.py:899`) compresses the sampled phenotypes against the bound, which removes spread faster than the covariance would alone, and the optimum of the quadruped probably lies outside the box.
+
+The noise that remains is chiefly the chance of a fall. In the last eleven biped generations the standard deviation of survival across designs is 0.0054, against 0.0058 expected if every design fell at the same mean rate on its 400 cells as a binomial draw, so survival differences between designs are almost wholly chance. The fitness rises by about 53 per unit of survival within a generation, which turns that chance into a fitness standard deviation of 0.31 against an observed 0.36. The quadruped gives 0.0010 against 0.0010, and a fall noise of 0.06 against an observed 0.12. This also explains why the biped lost its correlation earlier, at generation 19 with a spread still near 0.1 of the range, its falls being about fifteen times as frequent as the quadruped's.
+
+The step size pycma reports did not fall. It rose from 0.28 to 1.26 in the biped and from 0.35 to 1.48 in the quadruped, while the logged standard deviations, $\sigma\sqrt{C_{ii}}$ times the range (`usd_generator.py:931`), fell, the covariance shrinking faster than the step size grew, so the spread of the search should be read from the `std/` columns and not from `sigma`. Section 12 found the same separation in run `copt_moral/2026-10-22_10-07-12`.
+
+A separate event in the quadruped run is unrelated. At generation 21 individual 53 returned −1525.8 while surviving 0.9975 of its cells, a reward blow-up rather than a fall, which placed it last and inflated that generation's logged mean and standard deviation but moved no other rank.
+
+The consequence follows section 5.4 step 5 of the plan. The final designs differ in merit by about 0.1 per cent of the fitness, below the resolution of 400 cells, and raising the reliability to 0.8 at the quadruped's last spread would need about sixteen times the cells. A split-half value that stays below 0.3 for several generations while the spread is small is therefore a stopping signal. The two runs would have stopped near generation 28 for the biped and 31 for the quadruped.
+
+## 14a. A categorical only search, and redrawing a refused candidate (added 2026-11-12)
+
+pycma, the `cma` package, offers no categorical variable, and `cmaes.CatCMA` requires a continuous mean, but `cmaes.CatCMAwM` 0.13.1 accepts a categorical space alone, its continuous and integer spaces being optional (`cmaes/_catcmawm.py:119`), its Gaussian used only when one of them exists (`:140`), and `ask` then sampling the categorical block alone (`:806`). Built with `c_space=[5, 5, 5, 5]` alone and run for 30 generations in container gpu0, it concentrated 0.924 of every marginal on the rewarded category, carried no `_mean`, and pickled. Its `should_stop` warns and returns False without a Gaussian (`:887-893`). `CatOnlyCMAESDesignGenerator` of `../tron1-rl-isaaclab-cozum/plans/design_filtering.md` section 3 rests on this.
+
+CatCMAwM's `should_stop` tests the Gaussian alone, against tolerances fixed at construction to 1e-12 for `tolx` and `tolfun` (`cmaes/_catcmawm.py:382-387`), and warns and returns False without a Gaussian (`:891-893`), so neither a configured tolerance nor the categorical block can stop it. The categorical generators therefore stop on criteria of their own since 2026-11-12, pycma's `maxiter`, `tolfun`, `tolfunhist` and `tolx` recomputed on CatCMAwM's state, `tolx` requiring in addition every group's likeliest pick within `tolcat` of the ceiling $1 - (K - 1) q_{min}$ the margin allows, `../tron1-rl-isaaclab-cozum/plans/design_filtering.md` section 11.7.
+
+Redrawing a candidate a filter refuses, by pycma's `ask(1)` between an `ask` and a `tell` with `BoundTransform`, was tested through a full `tell` in the same plan's section 8.1, the told genotypes being the redrawn ones. Resampling an infeasible candidate is a recognised constraint treatment [Chotard, Auger, Hansen, arXiv:1510.04409, registered in `literature.md` cluster 45], and Hansen's source code page states that it works in benign cases where the optimum is not very close to the constraint, a penalty often working better otherwise [cluster 45].
+
+## 15. Bibliography
+
+Entries are numbered by first appearance in the text.
+
+1. Hansen, N. The CMA Evolution Strategy, A Tutorial. arXiv preprint, 2016. arXiv:1604.00772. Source of the sampling, the rank weighted mean update, the cumulative step size adaptation, the rank one and rank mu covariance updates and the default constants of section 0, of the `sigma0` quarter of range rule and the `x0 ± 3 sigma0` statement of section 2, and of the CSA update of section 6. The equations and sections cited in section 0 were checked against the text of the arXiv PDF on 2026-10-26.
+2. Hansen, N., Akimoto, Y., Baudis, P. CMA-ES/pycma on GitHub, package `cma` version 4.4.4, 2024. https://github.com/CMA-ES/pycma. Behaviour confirmed in the installed source under `/usr/local/lib/python3.11/dist-packages/cma`, specifically `options_parameters.py` for option defaults including `BoundaryHandler='BoundTransform'` and `maxstd_boundrange='1/3'`, `evolution_strategy.py` lines 1129 to 1161, 1350, 1506 to 1545, 2963, and 4140 to 4269 for boundary-handler instantiation, the maxstd cap, and the stop criteria, `boundary_handler.py` line 454 for `BoundTransform`, and `optimization_tools.py` line 528 for `NoiseHandler`. The constants of section 0.8 were read from a strategy object of this version in `isaac-lab-base-shreyas-gpu0` on 2026-10-26.
+3. Ollivier, Y., Arnold, L., Auger, A., Hansen, N. Information-Geometric Optimization Algorithms, A Unifying Picture via Invariance Principles. Journal of Machine Learning Research 18, pages 1 to 65, 2017. arXiv:1106.3708. Source of the natural gradient reading of section 0.6.
+4. pycma API documentation, `cma.logger.CMADataLogger`. https://cma-es.github.io/apidocs-pycma/cma.logger.CMADataLogger.html. Authors and year not stated by the page retrieved on 2026-10-26. Source of the quantities pycma logs and plots for every iteration, named in section 0.11.
+5. CMA-ES source code page. https://cma-es.github.io/cmaes_sourcecode_page.html. Author and year not stated by the page retrieved on 2026-10-26. Source of the standard view of a run as the square roots of the eigenvalues and of the diagonal of the covariance, of the random walk of the log step size and the drift of the eigenvalues on an objective without information, and of the axis ratio limit of $10^7$.
+6. Hansen, N., Niederberger, A. S. P., Guzzella, L., Koumoutsakos, P. A method for handling uncertainty in evolutionary optimization with an application to feedback control of combustion. IEEE Transactions on Evolutionary Computation 13(1), 180 to 197, 2009. DOI 10.1109/TEVC.2008.924423. Source of the measurement of ranking noise by re-evaluation in section 0.11.
+7. Nomura, M., Akimoto, Y., Ono, I. CMA-ES with Learning Rate Adaptation, Can CMA-ES with Default Population Size Solve Multimodal and Noisy Problems? Genetic and Evolutionary Computation Conference (GECCO) 2023. DOI 10.1145/3583131.3590358. arXiv:2304.03473. Source of the signal to noise estimator of the distribution update, eqs. 9, 11 and 13b, and of $\beta_m = 0.1$, checked against the text of the arXiv PDF on 2026-10-26.
+8. Mertan, A., Cheney, N. Investigating Premature Convergence in Co-optimization of Morphology and Control in Evolved Virtual Soft Robots. EuroGP 2024, as the arXiv record states. arXiv:2402.09231. Source of premature convergence of the morphology as the reason to monitor the diversity of sampled designs.
+9. pycma API documentation, `CMAEvolutionStrategy`. https://cma-es.github.io/apidocs-pycma/cma.evolution_strategy.CMAEvolutionStrategy.html. Authors and year were not recorded when the page was first cited on 2026-06-29. Source of the statement that variables should be scaled so a single standard deviation is useful and the optimum lies within about `x0 ± 3*sigma0`.
+10. Cheney, N., Bongard, J., SunSpiral, V., Lipson, H. Scalable co-optimization of morphology and control in embodied machines. Journal of the Royal Society Interface 15(143), 20170937, 2018. Source of the morphological-innovation-protection argument relevant to the cold-restart diagnosis.

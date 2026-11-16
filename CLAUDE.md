@@ -61,3 +61,10 @@ These rules govern all documents, reports, plans, and context files written by C
 
 25. The simulation repository carries its own `tron1-rl-isaaclab-cozum/context/` and `tron1-rl-isaaclab-cozum/plans/`, governed by these same rules and indexed the same way. A document belongs there when its subject is confined to that repository, the physical parameterisation of a robot or the mathematics of an algorithm it implements, and at the workspace level when it spans the repository, the vendored libraries, and the container tooling together. Where the distinction is unclear, prefer the workspace level, since a document is more useful over-scoped and findable than correctly scoped and overlooked.
 26. Never keep the same document in both places. Where a subject appears to belong to both, choose the narrower home and delete the other copy, recording the move in both indices, since two copies of one document diverge silently and a reader cannot then tell which governs.
+
+### Mathematical notation
+
+27. Keep notation consistent across a document. A symbol carries one meaning throughout, and a symbol already in use, such as a mass matrix, is never reused for another quantity, such as a state transition matrix. Where a later section generalises an earlier quantity, keep the earlier symbol and state the generalisation rather than introducing a second name.
+28. Explain every variable, index and operator at the point it is first introduced, with its unit where it has one. A variable used before the section that defines it is a defect, repaired by moving the definition up or by an explicit forward reference to the section that defines it.
+29. Close every document that carries mathematical notation with a notation chart, placed after the conclusion and before the bibliography where one exists, listing each symbol, its meaning, its unit and the section that introduces it. Symbols quoted from a surveyed paper in that paper's own notation may be excluded from the chart, provided the document says so where they appear.
+

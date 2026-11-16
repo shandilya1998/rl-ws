@@ -1,0 +1,36 @@
+== copt_moral/2026-10-23_08-31-17/model_8000.pt iter 5
+ sigma 0.244 sigma_vec [1. 1. 1. 1.] axis_ratio(D) 3.0 logged-style 3.0
+ D (sqrt eig C) ascending [0.233 0.279 0.367 0.701]
+  axis 0 len sigma*D 0.0569 dir {'thigh': -0.48, 'shank': 0.16, 'thigh_bend': -0.86, 'knee_bend': -0.02}
+  axis 1 len sigma*D 0.0681 dir {'thigh': 0.85, 'shank': 0.31, 'thigh_bend': -0.41, 'knee_bend': -0.09}
+  axis 2 len sigma*D 0.0895 dir {'thigh': 0.18, 'shank': -0.93, 'thigh_bend': -0.27, 'knee_bend': -0.17}
+  axis 3 len sigma*D 0.1709 dir {'thigh': 0.1, 'shank': -0.13, 'thigh_bend': -0.11, 'knee_bend': 0.98}
+ sqrt diag C [0.281 0.365 0.263 0.691]  sigma*sqrt(diagC) [0.068 0.089 0.064 0.168]
+ genotype mean [0.444 0.45  0.533 0.227]  xfavorite(pheno) [0.444 0.45  0.533 0.227]
+== copt_moral/2026-10-23_08-31-17/model_19000.pt iter 32
+ sigma 1.265 sigma_vec [1. 1. 1. 1.] axis_ratio(D) 5.68 logged-style 5.68
+ D (sqrt eig C) ascending [0.01  0.021 0.029 0.054]
+  axis 0 len sigma*D 0.0121 dir {'thigh': -0.3, 'shank': 0.18, 'thigh_bend': 0.93, 'knee_bend': 0.13}
+  axis 1 len sigma*D 0.0271 dir {'thigh': 0.81, 'shank': 0.54, 'thigh_bend': 0.18, 'knee_bend': -0.17}
+  axis 2 len sigma*D 0.0372 dir {'thigh': 0.47, 'shank': -0.82, 'thigh_bend': 0.32, 'knee_bend': -0.04}
+  axis 3 len sigma*D 0.0687 dir {'thigh': -0.2, 'shank': -0.03, 'thigh_bend': 0.08, 'knee_bend': -0.98}
+ sqrt diag C [0.025 0.027 0.014 0.053]  sigma*sqrt(diagC) [0.031 0.034 0.018 0.067]
+ genotype mean [ 0.341  0.25   0.65  -0.168]  xfavorite(pheno) [0.341 0.25  0.65  0.068]
+== quadruped_copt/2026-10-23_10-36-49/model_8000.pt iter 5
+ sigma 0.629 sigma_vec [0.87  0.842 0.925 0.585] axis_ratio(D) 2.55 logged-style 2.55
+ D (sqrt eig C) ascending [0.251 0.329 0.381 0.64 ]
+  axis 0 len sigma*D 0.158 dir {'thigh': 0.16, 'shank': -0.79, 'thigh_bend': -0.46, 'knee_bend': 0.37}
+  axis 1 len sigma*D 0.207 dir {'thigh': 0.67, 'shank': -0.15, 'thigh_bend': -0.1, 'knee_bend': -0.72}
+  axis 2 len sigma*D 0.2401 dir {'thigh': -0.72, 'shank': -0.22, 'thigh_bend': -0.34, 'knee_bend': -0.57}
+  axis 3 len sigma*D 0.4028 dir {'thigh': -0.12, 'shank': -0.55, 'thigh_bend': 0.82, 'knee_bend': -0.12}
+ sqrt diag C [0.362 0.416 0.552 0.344]  sigma*sqrt(diagC) [0.228 0.262 0.347 0.216]
+ genotype mean [ 0.174  0.004  0.763 -0.098]  xfavorite(pheno) [0.174 0.015 0.763 0.011]
+== quadruped_copt/2026-10-23_10-36-49/model_16000.pt iter 25
+ sigma 1.094 sigma_vec [0.87  0.842 0.925 0.585] axis_ratio(D) 2.22 logged-style 2.22
+ D (sqrt eig C) ascending [0.021 0.027 0.034 0.047]
+  axis 0 len sigma*D 0.023 dir {'thigh': 0.81, 'shank': -0.02, 'thigh_bend': 0.29, 'knee_bend': -0.51}
+  axis 1 len sigma*D 0.0291 dir {'thigh': 0.57, 'shank': 0.18, 'thigh_bend': -0.51, 'knee_bend': 0.61}
+  axis 2 len sigma*D 0.0372 dir {'thigh': 0.11, 'shank': -0.93, 'thigh_bend': 0.17, 'knee_bend': 0.31}
+  axis 3 len sigma*D 0.051 dir {'thigh': 0.04, 'shank': 0.33, 'thigh_bend': 0.79, 'knee_bend': 0.52}
+ sqrt diag C [0.023 0.035 0.04  0.033]  sigma*sqrt(diagC) [0.025 0.039 0.044 0.036]
+ genotype mean [-0.066 -0.05   0.082 -0.078]  xfavorite(pheno) [0.001 0.    0.082 0.004]

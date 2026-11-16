@@ -1,0 +1,534 @@
+__cls__
+   A: environments.tasks.locomotion.robots.quadruped_pointfoot_env_cfg.QuadrupedPFBlindRoughEnvCfg
+   B: environments.tasks.locomotion.robots.quadruped_pointfoot_env_cfg.QuadrupedPFCoptBlindRoughEnvCfg
+curriculum.__cls__
+   A: environments.tasks.locomotion.cfg.quadruped.base_env_cfg.CurriculumCfg
+   B: environments.tasks.locomotion.cfg.quadruped.base_env_cfg.CoptCurriculumCfg
+observations.__cls__
+   A: environments.tasks.locomotion.cfg.quadruped.base_env_cfg.ObservationsCfg
+   B: environments.tasks.locomotion.cfg.quadruped.base_env_cfg.CoptObservationsCfg
+observations.critic.link_lengths.__cls__
+   A: <MISSING>
+   B: isaaclab.managers.manager_term_cfg.ObservationTermCfg
+observations.critic.link_lengths.clip
+   A: <MISSING>
+   B: [0.0, 100.0]
+observations.critic.link_lengths.flatten_history_dim
+   A: <MISSING>
+   B: True
+observations.critic.link_lengths.func
+   A: <MISSING>
+   B: environments.tasks.locomotion.mdp.observations.robot_link_lengths
+observations.critic.link_lengths.history_length
+   A: <MISSING>
+   B: 0
+observations.critic.link_lengths.modifiers
+   A: <MISSING>
+   B: None
+observations.critic.link_lengths.noise
+   A: <MISSING>
+   B: None
+observations.critic.link_lengths.params.asset_cfg.__cls__
+   A: <MISSING>
+   B: isaaclab.managers.scene_entity_cfg.SceneEntityCfg
+observations.critic.link_lengths.params.asset_cfg.body_names
+   A: <MISSING>
+   B: None
+observations.critic.link_lengths.params.asset_cfg.fixed_tendon_names
+   A: <MISSING>
+   B: None
+observations.critic.link_lengths.params.asset_cfg.joint_names
+   A: <MISSING>
+   B: None
+observations.critic.link_lengths.params.asset_cfg.name
+   A: <MISSING>
+   B: robot
+observations.critic.link_lengths.params.asset_cfg.object_collection_names
+   A: <MISSING>
+   B: None
+observations.critic.link_lengths.params.asset_cfg.preserve_order
+   A: <MISSING>
+   B: False
+observations.critic.link_lengths.params.child_body_names
+   A: <MISSING>
+   B: ['shank_FR_Link', 'shank_FL_Link', 'shank_RR_Link', 'shank_RL_Link', 'foot_FR_Link', 'foot_FL_Link', 'foot_RR_Link', 'foot_RL_Link']
+observations.critic.link_lengths.params.parent_body_names
+   A: <MISSING>
+   B: ['thigh_FR_Link', 'thigh_FL_Link', 'thigh_RR_Link', 'thigh_RL_Link', 'shank_FR_Link', 'shank_FL_Link', 'shank_RR_Link', 'shank_RL_Link']
+observations.critic.link_lengths.scale
+   A: <MISSING>
+   B: None
+observations.critic.nominal_pose.__cls__
+   A: <MISSING>
+   B: isaaclab.managers.manager_term_cfg.ObservationTermCfg
+observations.critic.nominal_pose.clip
+   A: <MISSING>
+   B: None
+observations.critic.nominal_pose.flatten_history_dim
+   A: <MISSING>
+   B: True
+observations.critic.nominal_pose.func
+   A: <MISSING>
+   B: environments.tasks.locomotion.mdp.observations.robot_nominal_pose
+observations.critic.nominal_pose.history_length
+   A: <MISSING>
+   B: 0
+observations.critic.nominal_pose.modifiers
+   A: <MISSING>
+   B: None
+observations.critic.nominal_pose.noise
+   A: <MISSING>
+   B: None
+observations.critic.nominal_pose.params.asset_cfg.__cls__
+   A: <MISSING>
+   B: isaaclab.managers.scene_entity_cfg.SceneEntityCfg
+observations.critic.nominal_pose.params.asset_cfg.body_names
+   A: <MISSING>
+   B: ['thigh_.*_Link', 'shank_.*_Link']
+observations.critic.nominal_pose.params.asset_cfg.fixed_tendon_names
+   A: <MISSING>
+   B: None
+observations.critic.nominal_pose.params.asset_cfg.joint_names
+   A: <MISSING>
+   B: None
+observations.critic.nominal_pose.params.asset_cfg.name
+   A: <MISSING>
+   B: robot
+observations.critic.nominal_pose.params.asset_cfg.object_collection_names
+   A: <MISSING>
+   B: None
+observations.critic.nominal_pose.params.asset_cfg.preserve_order
+   A: <MISSING>
+   B: False
+observations.critic.nominal_pose.scale
+   A: <MISSING>
+   B: None
+observations.morphologyObs.__cls__
+   A: <MISSING>
+   B: environments.tasks.locomotion.cfg.quadruped.base_env_cfg.MorphologyCfg
+observations.morphologyObs.concatenate_dim
+   A: <MISSING>
+   B: -1
+observations.morphologyObs.concatenate_terms
+   A: <MISSING>
+   B: True
+observations.morphologyObs.enable_corruption
+   A: <MISSING>
+   B: True
+observations.morphologyObs.flatten_history_dim
+   A: <MISSING>
+   B: True
+observations.morphologyObs.history_length
+   A: <MISSING>
+   B: None
+observations.morphologyObs.link_lengths.__cls__
+   A: <MISSING>
+   B: isaaclab.managers.manager_term_cfg.ObservationTermCfg
+observations.morphologyObs.link_lengths.clip
+   A: <MISSING>
+   B: [0.0, 100.0]
+observations.morphologyObs.link_lengths.flatten_history_dim
+   A: <MISSING>
+   B: True
+observations.morphologyObs.link_lengths.func
+   A: <MISSING>
+   B: environments.tasks.locomotion.mdp.observations.robot_link_lengths
+observations.morphologyObs.link_lengths.history_length
+   A: <MISSING>
+   B: 0
+observations.morphologyObs.link_lengths.modifiers
+   A: <MISSING>
+   B: None
+observations.morphologyObs.link_lengths.noise
+   A: <MISSING>
+   B: None
+observations.morphologyObs.link_lengths.params.asset_cfg.__cls__
+   A: <MISSING>
+   B: isaaclab.managers.scene_entity_cfg.SceneEntityCfg
+observations.morphologyObs.link_lengths.params.asset_cfg.body_names
+   A: <MISSING>
+   B: None
+observations.morphologyObs.link_lengths.params.asset_cfg.fixed_tendon_names
+   A: <MISSING>
+   B: None
+observations.morphologyObs.link_lengths.params.asset_cfg.joint_names
+   A: <MISSING>
+   B: None
+observations.morphologyObs.link_lengths.params.asset_cfg.name
+   A: <MISSING>
+   B: robot
+observations.morphologyObs.link_lengths.params.asset_cfg.object_collection_names
+   A: <MISSING>
+   B: None
+observations.morphologyObs.link_lengths.params.asset_cfg.preserve_order
+   A: <MISSING>
+   B: False
+observations.morphologyObs.link_lengths.params.child_body_names
+   A: <MISSING>
+   B: ['shank_FR_Link', 'shank_FL_Link', 'shank_RR_Link', 'shank_RL_Link', 'foot_FR_Link', 'foot_FL_Link', 'foot_RR_Link', 'foot_RL_Link']
+observations.morphologyObs.link_lengths.params.parent_body_names
+   A: <MISSING>
+   B: ['thigh_FR_Link', 'thigh_FL_Link', 'thigh_RR_Link', 'thigh_RL_Link', 'shank_FR_Link', 'shank_FL_Link', 'shank_RR_Link', 'shank_RL_Link']
+observations.morphologyObs.link_lengths.scale
+   A: <MISSING>
+   B: None
+observations.morphologyObs.nominal_pose.__cls__
+   A: <MISSING>
+   B: isaaclab.managers.manager_term_cfg.ObservationTermCfg
+observations.morphologyObs.nominal_pose.clip
+   A: <MISSING>
+   B: None
+observations.morphologyObs.nominal_pose.flatten_history_dim
+   A: <MISSING>
+   B: True
+observations.morphologyObs.nominal_pose.func
+   A: <MISSING>
+   B: environments.tasks.locomotion.mdp.observations.robot_nominal_pose
+observations.morphologyObs.nominal_pose.history_length
+   A: <MISSING>
+   B: 0
+observations.morphologyObs.nominal_pose.modifiers
+   A: <MISSING>
+   B: None
+observations.morphologyObs.nominal_pose.noise
+   A: <MISSING>
+   B: None
+observations.morphologyObs.nominal_pose.params.asset_cfg.__cls__
+   A: <MISSING>
+   B: isaaclab.managers.scene_entity_cfg.SceneEntityCfg
+observations.morphologyObs.nominal_pose.params.asset_cfg.body_names
+   A: <MISSING>
+   B: ['thigh_.*_Link', 'shank_.*_Link']
+observations.morphologyObs.nominal_pose.params.asset_cfg.fixed_tendon_names
+   A: <MISSING>
+   B: None
+observations.morphologyObs.nominal_pose.params.asset_cfg.joint_names
+   A: <MISSING>
+   B: None
+observations.morphologyObs.nominal_pose.params.asset_cfg.name
+   A: <MISSING>
+   B: robot
+observations.morphologyObs.nominal_pose.params.asset_cfg.object_collection_names
+   A: <MISSING>
+   B: None
+observations.morphologyObs.nominal_pose.params.asset_cfg.preserve_order
+   A: <MISSING>
+   B: False
+observations.morphologyObs.nominal_pose.scale
+   A: <MISSING>
+   B: None
+observations.morphologyObs.robot_inertia.__cls__
+   A: <MISSING>
+   B: isaaclab.managers.manager_term_cfg.ObservationTermCfg
+observations.morphologyObs.robot_inertia.clip
+   A: <MISSING>
+   B: None
+observations.morphologyObs.robot_inertia.flatten_history_dim
+   A: <MISSING>
+   B: True
+observations.morphologyObs.robot_inertia.func
+   A: <MISSING>
+   B: environments.tasks.locomotion.mdp.observations.robot_inertia
+observations.morphologyObs.robot_inertia.history_length
+   A: <MISSING>
+   B: 0
+observations.morphologyObs.robot_inertia.modifiers
+   A: <MISSING>
+   B: None
+observations.morphologyObs.robot_inertia.noise
+   A: <MISSING>
+   B: None
+observations.morphologyObs.robot_inertia.params.asset_cfg.__cls__
+   A: <MISSING>
+   B: isaaclab.managers.scene_entity_cfg.SceneEntityCfg
+observations.morphologyObs.robot_inertia.params.asset_cfg.body_names
+   A: <MISSING>
+   B: ['abad_.*_act', 'hip_.*_act', 'knee_.*_act', 'thigh_.*_Link', 'shank_.*_Link']
+observations.morphologyObs.robot_inertia.params.asset_cfg.fixed_tendon_names
+   A: <MISSING>
+   B: None
+observations.morphologyObs.robot_inertia.params.asset_cfg.joint_names
+   A: <MISSING>
+   B: None
+observations.morphologyObs.robot_inertia.params.asset_cfg.name
+   A: <MISSING>
+   B: robot
+observations.morphologyObs.robot_inertia.params.asset_cfg.object_collection_names
+   A: <MISSING>
+   B: None
+observations.morphologyObs.robot_inertia.params.asset_cfg.preserve_order
+   A: <MISSING>
+   B: False
+observations.morphologyObs.robot_inertia.scale
+   A: <MISSING>
+   B: None
+observations.morphologyObs.robot_mass.__cls__
+   A: <MISSING>
+   B: isaaclab.managers.manager_term_cfg.ObservationTermCfg
+observations.morphologyObs.robot_mass.clip
+   A: <MISSING>
+   B: [0.0, 100.0]
+observations.morphologyObs.robot_mass.flatten_history_dim
+   A: <MISSING>
+   B: True
+observations.morphologyObs.robot_mass.func
+   A: <MISSING>
+   B: environments.tasks.locomotion.mdp.observations.robot_mass
+observations.morphologyObs.robot_mass.history_length
+   A: <MISSING>
+   B: 0
+observations.morphologyObs.robot_mass.modifiers
+   A: <MISSING>
+   B: None
+observations.morphologyObs.robot_mass.noise
+   A: <MISSING>
+   B: None
+observations.morphologyObs.robot_mass.params.asset_cfg.__cls__
+   A: <MISSING>
+   B: isaaclab.managers.scene_entity_cfg.SceneEntityCfg
+observations.morphologyObs.robot_mass.params.asset_cfg.body_names
+   A: <MISSING>
+   B: ['abad_.*_act', 'hip_.*_act', 'knee_.*_act', 'thigh_.*_Link', 'shank_.*_Link']
+observations.morphologyObs.robot_mass.params.asset_cfg.fixed_tendon_names
+   A: <MISSING>
+   B: None
+observations.morphologyObs.robot_mass.params.asset_cfg.joint_names
+   A: <MISSING>
+   B: None
+observations.morphologyObs.robot_mass.params.asset_cfg.name
+   A: <MISSING>
+   B: robot
+observations.morphologyObs.robot_mass.params.asset_cfg.object_collection_names
+   A: <MISSING>
+   B: None
+observations.morphologyObs.robot_mass.params.asset_cfg.preserve_order
+   A: <MISSING>
+   B: False
+observations.morphologyObs.robot_mass.scale
+   A: <MISSING>
+   B: None
+observations.privilegedDynamicsObs.__cls__
+   A: <MISSING>
+   B: environments.tasks.locomotion.cfg.quadruped.base_env_cfg.PrivilegedDynamicsCfg
+observations.privilegedDynamicsObs.concatenate_dim
+   A: <MISSING>
+   B: -1
+observations.privilegedDynamicsObs.concatenate_terms
+   A: <MISSING>
+   B: True
+observations.privilegedDynamicsObs.enable_corruption
+   A: <MISSING>
+   B: False
+observations.privilegedDynamicsObs.feet_contact_force.__cls__
+   A: <MISSING>
+   B: isaaclab.managers.manager_term_cfg.ObservationTermCfg
+observations.privilegedDynamicsObs.feet_contact_force.clip
+   A: <MISSING>
+   B: None
+observations.privilegedDynamicsObs.feet_contact_force.flatten_history_dim
+   A: <MISSING>
+   B: True
+observations.privilegedDynamicsObs.feet_contact_force.func
+   A: <MISSING>
+   B: environments.tasks.locomotion.mdp.observations.robot_contact_force
+observations.privilegedDynamicsObs.feet_contact_force.history_length
+   A: <MISSING>
+   B: 0
+observations.privilegedDynamicsObs.feet_contact_force.modifiers
+   A: <MISSING>
+   B: None
+observations.privilegedDynamicsObs.feet_contact_force.noise
+   A: <MISSING>
+   B: None
+observations.privilegedDynamicsObs.feet_contact_force.params.sensor_cfg.__cls__
+   A: <MISSING>
+   B: isaaclab.managers.scene_entity_cfg.SceneEntityCfg
+observations.privilegedDynamicsObs.feet_contact_force.params.sensor_cfg.body_names
+   A: <MISSING>
+   B: foot_.*_Link
+observations.privilegedDynamicsObs.feet_contact_force.params.sensor_cfg.fixed_tendon_names
+   A: <MISSING>
+   B: None
+observations.privilegedDynamicsObs.feet_contact_force.params.sensor_cfg.joint_names
+   A: <MISSING>
+   B: None
+observations.privilegedDynamicsObs.feet_contact_force.params.sensor_cfg.name
+   A: <MISSING>
+   B: contact_forces
+observations.privilegedDynamicsObs.feet_contact_force.params.sensor_cfg.object_collection_names
+   A: <MISSING>
+   B: None
+observations.privilegedDynamicsObs.feet_contact_force.params.sensor_cfg.preserve_order
+   A: <MISSING>
+   B: False
+observations.privilegedDynamicsObs.feet_contact_force.scale
+   A: <MISSING>
+   B: None
+observations.privilegedDynamicsObs.feet_lin_vel.__cls__
+   A: <MISSING>
+   B: isaaclab.managers.manager_term_cfg.ObservationTermCfg
+observations.privilegedDynamicsObs.feet_lin_vel.clip
+   A: <MISSING>
+   B: None
+observations.privilegedDynamicsObs.feet_lin_vel.flatten_history_dim
+   A: <MISSING>
+   B: True
+observations.privilegedDynamicsObs.feet_lin_vel.func
+   A: <MISSING>
+   B: environments.tasks.locomotion.mdp.observations.feet_lin_vel
+observations.privilegedDynamicsObs.feet_lin_vel.history_length
+   A: <MISSING>
+   B: 0
+observations.privilegedDynamicsObs.feet_lin_vel.modifiers
+   A: <MISSING>
+   B: None
+observations.privilegedDynamicsObs.feet_lin_vel.noise
+   A: <MISSING>
+   B: None
+observations.privilegedDynamicsObs.feet_lin_vel.params.asset_cfg.__cls__
+   A: <MISSING>
+   B: isaaclab.managers.scene_entity_cfg.SceneEntityCfg
+observations.privilegedDynamicsObs.feet_lin_vel.params.asset_cfg.body_names
+   A: <MISSING>
+   B: foot_.*_Link
+observations.privilegedDynamicsObs.feet_lin_vel.params.asset_cfg.fixed_tendon_names
+   A: <MISSING>
+   B: None
+observations.privilegedDynamicsObs.feet_lin_vel.params.asset_cfg.joint_names
+   A: <MISSING>
+   B: None
+observations.privilegedDynamicsObs.feet_lin_vel.params.asset_cfg.name
+   A: <MISSING>
+   B: robot
+observations.privilegedDynamicsObs.feet_lin_vel.params.asset_cfg.object_collection_names
+   A: <MISSING>
+   B: None
+observations.privilegedDynamicsObs.feet_lin_vel.params.asset_cfg.preserve_order
+   A: <MISSING>
+   B: False
+observations.privilegedDynamicsObs.feet_lin_vel.scale
+   A: <MISSING>
+   B: None
+observations.privilegedDynamicsObs.flatten_history_dim
+   A: <MISSING>
+   B: True
+observations.privilegedDynamicsObs.history_length
+   A: <MISSING>
+   B: None
+observations.privilegedDynamicsObs.robot_joint_acc.__cls__
+   A: <MISSING>
+   B: isaaclab.managers.manager_term_cfg.ObservationTermCfg
+observations.privilegedDynamicsObs.robot_joint_acc.clip
+   A: <MISSING>
+   B: None
+observations.privilegedDynamicsObs.robot_joint_acc.flatten_history_dim
+   A: <MISSING>
+   B: True
+observations.privilegedDynamicsObs.robot_joint_acc.func
+   A: <MISSING>
+   B: environments.tasks.locomotion.mdp.observations.robot_joint_acc
+observations.privilegedDynamicsObs.robot_joint_acc.history_length
+   A: <MISSING>
+   B: 0
+observations.privilegedDynamicsObs.robot_joint_acc.modifiers
+   A: <MISSING>
+   B: None
+observations.privilegedDynamicsObs.robot_joint_acc.noise
+   A: <MISSING>
+   B: None
+observations.privilegedDynamicsObs.robot_joint_acc.scale
+   A: <MISSING>
+   B: None
+observations.privilegedDynamicsObs.robot_joint_torque.__cls__
+   A: <MISSING>
+   B: isaaclab.managers.manager_term_cfg.ObservationTermCfg
+observations.privilegedDynamicsObs.robot_joint_torque.clip
+   A: <MISSING>
+   B: None
+observations.privilegedDynamicsObs.robot_joint_torque.flatten_history_dim
+   A: <MISSING>
+   B: True
+observations.privilegedDynamicsObs.robot_joint_torque.func
+   A: <MISSING>
+   B: environments.tasks.locomotion.mdp.observations.robot_joint_torque
+observations.privilegedDynamicsObs.robot_joint_torque.history_length
+   A: <MISSING>
+   B: 0
+observations.privilegedDynamicsObs.robot_joint_torque.modifiers
+   A: <MISSING>
+   B: None
+observations.privilegedDynamicsObs.robot_joint_torque.noise
+   A: <MISSING>
+   B: None
+observations.privilegedDynamicsObs.robot_joint_torque.scale
+   A: <MISSING>
+   B: None
+rewards.__cls__
+   A: environments.tasks.locomotion.cfg.quadruped.base_env_cfg.RewardsCfg
+   B: environments.tasks.locomotion.cfg.quadruped.base_env_cfg.CoptRewardsCfg
+rewards.feet_air_time.func
+   A: environments.tasks.locomotion.mdp.rewards.feet_air_time_v2
+   B: environments.tasks.locomotion.mdp.rewards.feet_air_time_v3
+rewards.feet_air_time.params.reference_height
+   A: <MISSING>
+   B: 0.35
+rewards.pen_base_height.func
+   A: environments.tasks.locomotion.mdp.rewards.base_height_rough_l2
+   B: environments.tasks.locomotion.mdp.rewards.base_height_rough_l2_v2
+rewards.rew_foot_clearance.func
+   A: environments.tasks.locomotion.mdp.rewards.foot_clearance_reward_v4
+   B: environments.tasks.locomotion.mdp.rewards.foot_clearance_reward_v6
+rewards.rew_foot_clearance.params.target_height_frac
+   A: <MISSING>
+   B: 0.28571428571428575
+scene.num_envs
+   A: 4096
+   B: 6400
+scene.replicate_physics
+   A: True
+   B: False
+scene.terrain.num_envs
+   A: 4096
+   B: 6400
+scene.terrain.terrain_generator.num_cols
+   A: 64
+   B: 80
+scene.terrain.terrain_generator.num_rows
+   A: 6
+   B: 5
+sim.physx.gpu_max_rigid_patch_count
+   A: 163840
+   B: 524288
+terminations.leg_contact.__cls__
+   A: <MISSING>
+   B: isaaclab.managers.manager_term_cfg.TerminationTermCfg
+terminations.leg_contact.func
+   A: <MISSING>
+   B: isaaclab.envs.mdp.terminations.illegal_contact
+terminations.leg_contact.params.sensor_cfg.__cls__
+   A: <MISSING>
+   B: isaaclab.managers.scene_entity_cfg.SceneEntityCfg
+terminations.leg_contact.params.sensor_cfg.body_names
+   A: <MISSING>
+   B: ['thigh_.*', 'shank_.*']
+terminations.leg_contact.params.sensor_cfg.fixed_tendon_names
+   A: <MISSING>
+   B: None
+terminations.leg_contact.params.sensor_cfg.joint_names
+   A: <MISSING>
+   B: None
+terminations.leg_contact.params.sensor_cfg.name
+   A: <MISSING>
+   B: contact_forces
+terminations.leg_contact.params.sensor_cfg.object_collection_names
+   A: <MISSING>
+   B: None
+terminations.leg_contact.params.sensor_cfg.preserve_order
+   A: <MISSING>
+   B: False
+terminations.leg_contact.params.threshold
+   A: <MISSING>
+   B: 1.0
+terminations.leg_contact.time_out
+   A: <MISSING>
+   B: False
