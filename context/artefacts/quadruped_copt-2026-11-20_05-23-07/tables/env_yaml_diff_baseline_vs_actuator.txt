@@ -1,0 +1,15 @@
+rewards.pen_flat_orientation.weight
+   BASE: -1.0
+   NEW : -3.0
+rewards.pen_undesired_contacts.weight
+   BASE: -2.5
+   NEW : -5.0
+scene.robot.actuators.abad.velocity_limit_sim
+   BASE: None
+   NEW : 33.0
+scene.robot.actuators.hip.velocity_limit_sim
+   BASE: None
+   NEW : 33.0
+scene.robot.actuators.knee.velocity_limit_sim
+   BASE: None
+   NEW : 22.0

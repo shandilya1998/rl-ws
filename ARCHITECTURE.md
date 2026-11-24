@@ -146,7 +146,7 @@ At runtime, the system composes as follows:
 
 ```
 User
-  └── djinn start train <mode> <gpu>
+  └── djinn start train <mode> <gpu>   (djinn start-copt train ... for co-optimisation, section 8)
         └── docker exec → isaac-lab-base container
               └── ./isaaclab.sh -p scripts/rsl_rl/train.py --task <task_id>
                     ├── AppLauncher (Isaac Sim)
@@ -695,6 +695,8 @@ The previous-value column records the configuration that every run before 2026-0
 
 Since 2026-11-12 `CMAESCfg.design_search` names one of exactly three co-optimisation types, the paragraph above describing the selection before that date (`co_optimisation/config/cmaes_cfg.py:24`, `scripts/rsl_rl/train.py:264`). `leg_geometry`, the default, selects `GrowingDesignDistCMAESDesignGenerator`, the former `length`. `actuator_leg_geometry` selects `CatCMAESDesignGenerator`, the former `cat`. `actuator` selects `CatOnlyCMAESDesignGenerator`, which searches the actuator of every joint group on the baseline's lengths and pose over `cmaes.CatCMAwM` with an empty continuous block (`co_optimisation/runners/usd_generator.py:1320`). The former names and the `cmaes` and `random` types are no longer accepted, so a run begun before that date cannot be resumed, by the user's decision. Every population may also pass a list of design filters, `CMAESCfg.filters`, before its documents are converted, `DesignGeneratorBase.filter_population` redrawing each refused design until every filter passes it (`co_optimisation/runners/usd_generator.py:616,654`). The one filter, `StandingFilter`, refuses a design whose vectorised numpy statics of its own MJCF fail more than a quarter of 16 stances against 16 torque ceilings, and `BipedCMAESCfg` enables it (`co_optimisation/utils/filters.py:279`, `co_optimisation/config/cmaes_cfg.py:109`). `Population` moved to `co_optimisation/utils/common.py:10`. Every actuator catalogue entry now states its simulator parameters, the entries other than the identified TRON1 and A1 actuators copying those of the nearest identified one, so the categorical shelves hold all 15 biped and 14 quadruped entries (`scripts/tools/fill_actuator_sim_params.py`). The plan and its validation are `tron1-rl-isaaclab-cozum/plans/design_filtering.md`. Its section 11 adds the design records, every design CSV carrying the geometry, pose, mass and actuator names, specifications and simulator parameters of each design beside `designs/base_design.csv` of the base robot, the `cmaes/` TensorBoard tags that replace `CMAES/`, and the widening of the categorical random phase's actuator choice from the base robot's pick to the whole shelf.
 
+Since 2026-11-24 each design search of each robot has a configuration class of its own, `QuadrupedLLCMAESCfg` and `BipedLLCMAESCfg` for `leg_geometry` and `QuadrupedALLCMAESCfg` and `BipedALLCMAESCfg`, inheriting from them, for `actuator_leg_geometry`, and `scripts/rsl_rl/train.py --design_search` selects the class through `CMAES_CFG_BY_DESIGN_SEARCH` together with the agent configuration through `COPT_RUNNER_CFG_BY_DESIGN_SEARCH` (`co_optimisation/config/cmaes_cfg.py`, `/ws/CO_OPTIMISATION.md` section 15). The actuator classes add `ActuatorAdequacyFilter`, and their agents read the new `actuatorObs` observation group.
+
 **Morphology update** — every `ea_update_interval` iterations the runner stops the simulation, advances the design generator, authors the new link extents into the per-environment USD prototypes via `apply_link_length_params`, calls `env.reset()` for all environments, reapplies actuator parameters, and zeroes the per-individual fitness accumulators (`_update_morphology`). The COPT env uses `SOLEFOOT_IDENTIFIED_MULTIUSD_CFG` with `replicate_physics=False` so that distinct articulations can be spawned per environment. The link extents are rounded to two decimal places when authored, which imposes a design resolution floor of roughly one centimetre, and that rounding is the one recommendation of the investigation plan that has not been applied. Every generator, the categorical one included, now swaps designs in place and none respawns the articulations, the `respawn_each_generation` option having been removed (`grep` of `co_optimisation/` and `scripts/` finds no remaining reference). The in place edit authors a cylinder's `radius`, `height` and `extent`, the link masses, and the `physics:localPos0` of the child and parent joints (`co_optimisation/utils/update.py:97-112`).
 
 The nominal fold of the leg is held in the body frames of the MuJoCo and USD assets, `environments/assets/mjcf/quadruped/quadruped.xml` and `environments/assets/mjcf/solefoot/tron1/base_robot.xml`, which `design_generator/quadruped/builder.py:408-411` emits, so every default joint position is zero (`environments/assets/config/quadruped_identified_cfg.py:90-103`). The observation class `robot_nominal_pose` reads the fold of each named body from its incoming joint frame on the USD stage (`environments/tasks/locomotion/mdp/observations.py:276-290`). It is wired into the morphology group and the critic of the quadruped (`cfg/quadruped/base_env_cfg.py:362-368,470,599`) and of the biped (`cfg/SF/limx_base_env_cfg.py:163-169,339,1412`).
@@ -902,7 +904,7 @@ Start a training run. Installs `environments` before training.
 
 | Object | Position | Description |
 |---|---|---|
-| `mode` | 1st | Training mode: `base`, `base-urdf`, `berkeley`, `him`, `him-urdf`, `copt`, or `brs` |
+| `mode` | 1st | Training mode: `base`, `base-urdf`, `berkeley`, `him`, `him-urdf`, `brs`, and the further standard modes `djinn` lists, the co-optimisation modes having moved to `djinn start-copt` on 2026-11-24 |
 | `gpu_id` | 2nd (optional) | CUDA device index (default: `0`) |
 
 | Mode | Task ID | `--policy-type` |
@@ -912,18 +914,15 @@ Start a training run. Installs `environments` before training.
 | `berkeley` | `Isaac-Limx-SF-Identified-Berkeley-v0` | `PPO` |
 | `him` | `Isaac-Limx-SF-HIM-Identified-Blind-Rough-v0` | `HIMPPO` |
 | `him-urdf` | `Isaac-Limx-SF-HIM-Identified-Blind-Rough-Urdf-v0` | `HIMPPO` |
-| `copt` | `Isaac-Limx-SF-Copt-Rough-v0` | `COPT` |
-| `copt-moral` | `Isaac-Limx-SF-Copt-MoRAL-Rough-v0` | `COPT-MORAL` |
 | `brs` | `Isaac-Limx-SDBRS1-Blind-Flat-v0` | `PPO` |
 | `brs-simplified` | `Isaac-Limx-SDBRS1-Blind-Flat2-v0` | `PPO` |
 
-The `djinn start train` branch installs `environments`, `co_optimisation`, and `himloco` before launching, and passes `--save_interval 1000` on the command line, which overrides the `save_interval` of `500` set in the runner config, and `--save_interval 400` for the four co-optimisation modes, whose runner saves at the last iteration of each interval, before that iteration's design swap, so that `model_<it>.pt`, `design_parameters_<it>.csv` and history row `<it>` describe one population (`tron1-rl-isaaclab-cozum/co_optimisation/co_optimisation/runners/copt_on_policy_runner.py:417`). Its training video is paused through every CMA-ES evaluation by `PausableRecordVideo` (`tron1-rl-isaaclab-cozum/scripts/rsl_rl/highest_terrain_camera_wrapper.py:61`). Note that `brs` selects the flat task rather than the rough one, contrary to what earlier revisions of this document stated. The `copt-learned` and `copt-learned-2` modes were removed on 2026-09-10, and with them the unreachable-guard defect that earlier revisions recorded against the second.
+The `djinn start train` branch installs `environments`, `co_optimisation`, and `himloco` before launching, and passes `--save_interval 1000` on the command line, which overrides the `save_interval` of `500` set in the runner config. The co-optimisation launches of `djinn start-copt` pass `--save_interval 400`, their runner saving at the last iteration of each interval, before that iteration's design swap, so that `model_<it>.pt`, `design_parameters_<it>.csv` and history row `<it>` describe one population (`tron1-rl-isaaclab-cozum/co_optimisation/co_optimisation/runners/copt_on_policy_runner.py:417`). Its training video is paused through every CMA-ES evaluation by `PausableRecordVideo` (`tron1-rl-isaaclab-cozum/scripts/rsl_rl/highest_terrain_camera_wrapper.py:61`). Note that `brs` selects the flat task rather than the rough one, contrary to what earlier revisions of this document stated. The `copt-learned` and `copt-learned-2` modes were removed on 2026-09-10, and with them the unreachable-guard defect that earlier revisions recorded against the second.
 
 ```bash
 djinn start train base          # Train base mode on GPU 0
 djinn start train berkeley 1    # Train Berkeley mode on GPU 1
 djinn start train him 0         # Train HIM mode on GPU 0
-djinn start train copt 0        # Train design and policy co-optimisation on GPU 0
 djinn start train brs 0         # Train the SD_BRS1 biped on flat terrain on GPU 0
 djinn start train brs-simplified 0  # Train SD_BRS1 on the simplified primitive URDF
 ```
@@ -934,7 +933,7 @@ Load a checkpoint and run policy evaluation.
 
 | Object | Position | Description |
 |---|---|---|
-| `mode` | 1st | Evaluation mode: `base`, `base-urdf`, `berkeley`, `him`, `copt`, `brs`, or `brs-simplified` |
+| `mode` | 1st | Evaluation mode: `base`, `base-urdf`, `berkeley`, `him`, `brs`, or `brs-simplified`, among the standard modes `djinn` lists |
 | `checkpoint_path` | 2nd | Path to checkpoint **relative to `/workspace/isaaclab/logs/rsl_rl/`** |
 | `seed` | 3rd | Random seed for reproducible evaluation |
 | `gpu_id` | 4th (optional) | CUDA device index (default: `0`) |
@@ -943,20 +942,25 @@ Load a checkpoint and run policy evaluation.
 djinn start play base sf_tron_1a_flat/2024-01-01_12-00-00/model_15000.pt 42 0
 ```
 
-#### `djinn start play-copt <mode> <data_dir> <model_iteration> [seed] [gpu_id]`
+#### `djinn start-copt <train|play> <biped|quadruped> <direct|moral> <design search> <gpu id> [run dir] [checkpoint file name] [resume|init]`
 
-Replay a co-optimisation checkpoint on the best design its search sampled, added 2026-10-28. The command loads `<data_dir>/model_<model_iteration>.pt`, reads `<data_dir>/designs/cmaes_history.csv`, takes the row whose `iteration` lies nearest the requested one, ties going to the earlier row, and spawns that row's `best/*` design in every environment (`tron1-rl-isaaclab-cozum/scripts/rsl_rl/play.py:334`, `:1327`). The dump, the video and the emitted USD are written under `<data_dir>/best_design/model_<model_iteration>/`, beside a `design.json` that names the row replayed, so that a plain `djinn start play` of the same checkpoint and seed is never overwritten. Before the replay the command runs `tron1-rl-isaaclab-cozum/scripts/analysis/cmaes_analysis.py` over the run, which writes the `cmaes_*.png` figures and the covariance animation to `<data_dir>/designs/plots/` and `cmaes_checkpoint_summary.csv` to `<data_dir>/designs/`, a failure of the analysis being reported without blocking the replay. The plain `play` arm applies no searched design to a COPT task, the runner's population being spawned only by `learn`.
+The co-optimisation workflows, separated from the standard ones of `djinn start` on 2026-11-24 (`/ws/plans/quadruped_copt_improvement2.md` section 6.6). The robot selects the task family, `Isaac-Limx-SF-Copt` or `Isaac-Quadruped-Copt`, the policy the variant, `moral` the `-MoRAL-Rough` task under `COPT-MORAL` and `direct` the `-Rough` task under `COPT`, and the design search is passed to `train.py` as `--design_search`, which selects the family's `CMAESCfg` and the agent configuration and refuses a value `CMAES_CFG_BY_DESIGN_SEARCH` does not name. `train` launches a fresh run without a run directory and checkpoint, and with them resumes the whole run under `resume`, the default, or loads only the policy weights into a fresh run under `init`. `play` is the former `djinn start play-copt`. It loads `<run dir>/<checkpoint file name>`, reads `<run dir>/designs/cmaes_history.csv`, takes the row whose `iteration` lies nearest the checkpoint's, and spawns that row's `best/*` design in every environment under seed 42 (`tron1-rl-isaaclab-cozum/scripts/rsl_rl/play.py`, `--copt_best_design`), after running `tron1-rl-isaaclab-cozum/scripts/analysis/cmaes_analysis.py` over the run. It accepts the design search for a uniform signature and passes it to no script, and it cannot yet replay a run of the actuator search, whose agent reads the `actuatorObs` group.
 
 | Object | Position | Description |
 |---|---|---|
-| `mode` | 1st | `copt`, `copt-moral`, `quadruped-copt`, or `quadruped-copt-moral` |
-| `data_dir` | 2nd | Run directory **relative to `/workspace/isaaclab/logs/rsl_rl/`** |
-| `model_iteration` | 3rd | Iteration of the checkpoint, `model_<n>.pt` |
-| `seed` | 4th (optional) | Random seed (default: `42`) |
-| `gpu_id` | 5th (optional) | CUDA device index (default: `0`) |
+| workflow | 1st | `train` or `play` |
+| robot | 2nd | `biped` or `quadruped` |
+| policy | 3rd | `moral` or `direct` |
+| design search | 4th | `leg_geometry` or `actuator_leg_geometry` |
+| `gpu_id` | 5th | CUDA device index of the container (default: `0`) |
+| run dir | 6th (optional for `train`) | Run directory **relative to `/workspace/isaaclab/logs/rsl_rl/`** |
+| checkpoint file name | 7th, given with the run directory | For example `model_8000.pt` |
+| checkpoint mode | 8th (optional) | `resume`, the default, or `init`, read by `train` only |
 
 ```bash
-djinn start play-copt quadruped-copt quadruped_copt/2026-10-23_10-36-49 16000 42 0
+djinn start-copt train quadruped moral leg_geometry 0
+djinn start-copt train quadruped moral actuator_leg_geometry 1 quadruped_copt/2026-11-20_05-23-07 model_8799.pt
+djinn start-copt play quadruped moral actuator_leg_geometry 0 quadruped_copt/2026-10-23_10-36-49 model_16000.pt
 ```
 
 #### `djinn start evaluation [seed] [gpu_id]`

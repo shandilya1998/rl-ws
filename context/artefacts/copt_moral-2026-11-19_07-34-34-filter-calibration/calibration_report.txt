@@ -1,0 +1,32 @@
+velocity only                      LL refused    0/8600 | ALL random refused 0.357 | CMA refused n= 176 z=-2.27, kept z=+0.14
+knee load 0.60                     LL refused    0/8600 | ALL random refused 0.199 | CMA refused n=  99 z=-1.65, kept z=+0.05
+abad, hip load 0.10                LL refused    0/8600 | ALL random refused 0.061 | CMA refused n= 115 z=-2.18, kept z=+0.08
+knee sag 0.34                      LL refused    0/8600 | ALL random refused 0.003 | CMA refused n=   0 z=+nan, kept z=-0.00
+velocity + knee 0.60               LL refused    0/8600 | ALL random refused 0.485 | CMA refused n= 247 z=-1.83, kept z=+0.16
+recommended                        LL refused    0/8600 | ALL random refused 0.515 | CMA refused n= 353 z=-1.90, kept z=+0.24
+recommended, knee v 14             LL refused    0/8600 | ALL random refused 0.525 | CMA refused n= 353 z=-1.90, kept z=+0.24
+recommended, abad hip 0.06         LL refused    0/8600 | ALL random refused 0.584 | CMA refused n= 456 z=-1.49, kept z=+0.26
+recommended, knee 0.50             LL refused    0/8600 | ALL random refused 0.638 | CMA refused n= 385 z=-1.74, kept z=+0.24
+recommended, knee 0.70             LL refused    0/8600 | ALL random refused 0.457 | CMA refused n= 330 z=-2.00, kept z=+0.24
+
+per pick refusal share in the CMA-ES phase under the recommended setting
+abad
+abad_actuator  ODrive-D5065-DD  HEBI-X8-16  TMotor-AK80-6  MAB-MD80  TMotor-AK80-9  Unitree-B1  TRON1-KNEE  TRON1-ANKLE  TRON1-HIP  Bota-Roboticer-50  TRON1-ABAD  ANYdrive-3  TMotor-AK10-9  MIT-Cheetah-3  Unitree-A1
+n                        22.00       23.00          21.00     21.00          20.00       15.00       25.00        18.00      31.00             666.00      603.00       40.00        1580.00          17.00       18.00
+refused                   0.95        1.00           0.86      0.62           0.15        0.33        0.32         0.11       0.10               0.09        0.12        0.20           0.07           0.06        0.00
+fit_z                    -4.40       -2.53          -2.25     -1.60          -0.74       -0.36       -0.23         0.01       0.02               0.06        0.08        0.09           0.10           0.11        0.16
+hip
+hip_actuator  ODrive-D5065-DD  HEBI-X8-16  MAB-MD80  TMotor-AK80-6  TRON1-ANKLE  TMotor-AK80-9  TRON1-KNEE  Unitree-B1  MIT-Cheetah-3  ANYdrive-3  Unitree-A1  Bota-Roboticer-50  TMotor-AK10-9  TRON1-HIP  TRON1-ABAD
+n                       21.00       27.00      20.0          14.00        20.00          17.00       31.00       35.00          15.00       29.00       25.00             666.00        1941.00     243.00       16.00
+refused                  1.00        1.00       1.0           1.00         0.20           0.88        0.13        0.17           0.07        0.14        0.12               0.09           0.07       0.14        0.06
+fit_z                   -3.72       -3.29      -1.1          -0.88        -0.63          -0.36       -0.32       -0.11          -0.05        0.00        0.06               0.06           0.08       0.11        0.23
+knee
+knee_actuator  HEBI-X8-16  TMotor-AK80-9  MIT-Cheetah-3  Unitree-A1  TMotor-AK10-9  ANYdrive-3  TRON1-ANKLE  Unitree-B1  Bota-Roboticer-50  TRON1-KNEE  TRON1-HIP  TRON1-ABAD
+n                   23.00           5.00          14.00       18.00          19.00       21.00        21.00       20.00              17.00     2897.00      25.00       40.00
+refused              1.00           1.00           1.00        1.00           0.16        1.00         0.90        0.20               0.29        0.08       0.16        0.12
+fit_z               -4.29          -2.32          -1.34       -1.11          -0.50       -0.48        -0.43       -0.41              -0.11        0.06       0.08        0.10
+ankle
+ankle_actuator  HEBI-X8-16  Bota-Roboticer-50  MAB-MD80  Unitree-B1  TMotor-AK80-6  TRON1-KNEE  ANYdrive-3  TRON1-HIP  MIT-Cheetah-3  Unitree-A1  TMotor-AK80-9  TRON1-ANKLE  TMotor-AK10-9  TRON1-ABAD
+n                    25.00               24.0     30.00        17.0          14.00       21.00        22.0      16.00         345.00      974.00          21.00      1495.00          70.00       46.00
+refused               1.00                1.0      0.13         1.0           0.07        1.00         1.0       0.06           0.07        0.07           0.10         0.09           0.09        0.09
+fit_z                -4.95               -0.9     -0.77        -0.7          -0.66       -0.38        -0.3       0.02           0.05        0.05           0.07         0.08           0.13        0.15

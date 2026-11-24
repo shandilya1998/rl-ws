@@ -1,0 +1,101 @@
+== 1. static, by run and phase
+actuator cmaes 3520 {'mass': [7.119, 9.131, 13.9, 23.875], 'knee_sag_rad': [0.005, 0.051, 0.091, 0.187], 'hip_sag_rad': [0.001, 0.039, 0.101, 0.184], 'knee_load_trot': [0.029, 0.324, 1.18, 2.785], 'hip_dx_max': [0.225, 0.605, 0.723, 3.382]} over hip 0.007 knee 0.101 any_hip_knee 0.109 hip_dx<0.15 0.019
+actuator random 1600 {'mass': [8.12, 12.132, 16.361, 25.408], 'knee_sag_rad': [0.042, 0.092, 0.182, 0.493], 'hip_sag_rad': [0.003, 0.042, 0.152, 0.356], 'knee_load_trot': [0.146, 0.434, 1.238, 7.072], 'hip_dx_max': [0.125, 0.327, 0.626, 3.316]} over hip 0.036 knee 0.083 any_hip_knee 0.116 hip_dx<0.15 0.067
+baseline cmaes 2560 {'mass': [15.63, 15.63, 15.805, 16.032], 'knee_sag_rad': [0.103, 0.116, 0.126, 0.16], 'hip_sag_rad': [0.011, 0.028, 0.031, 0.048], 'knee_load_trot': [0.459, 0.515, 0.56, 0.715], 'hip_dx_max': [0.194, 0.196, 0.196, 0.197]} over hip 0.000 knee 0.000 any_hip_knee 0.000 hip_dx<0.15 0.000
+baseline random 1500 {'mass': [15.716, 15.838, 15.945, 16.049], 'knee_sag_rad': [0.092, 0.107, 0.13, 0.156], 'hip_sag_rad': [0.001, 0.007, 0.025, 0.043], 'knee_load_trot': [0.409, 0.478, 0.581, 0.697], 'hip_dx_max': [0.192, 0.194, 0.195, 0.197]} over hip 0.000 knee 0.000 any_hip_knee 0.000 hip_dx<0.15 0.000
+
+== 2. StandingFilter split
+actuator 1600 refused 424 geometry 313 torque 111
+baseline 1500 refused 53 geometry 16 torque 37
+
+== 3. dynamic, stand and trot 2 Hz, and trot 3 Hz
+dyn_all.csv
+                   n   fell   h_sd  h_p05  h_p95  pitch_sd  pitch_p05  pitch_p95
+run      test                                                                   
+actuator stand  1600  0.099  0.101  0.628  0.934    15.241    -25.580     28.153
+         trot   1600  0.235  0.079  0.681  0.923    15.390    -22.615     29.593
+baseline stand  1500  0.000  0.050  0.755  0.905     7.164    -23.320     -0.626
+         trot   1500  0.306  0.027  0.769  0.857     3.894    -18.787     -6.937
+dyn3_all.csv
+                   n   fell   h_sd  h_p05  h_p95  pitch_sd  pitch_p05  pitch_p95
+run      test                                                                   
+actuator stand  1600  0.099  0.101  0.628  0.934    15.241    -25.580     28.153
+         trot   1600  0.486  0.079  0.698  0.949    16.695    -22.283     35.311
+baseline stand  1500  0.000  0.050  0.755  0.905     7.164    -23.320     -0.626
+         trot   1500  0.528  0.026  0.811  0.893     7.226    -15.287      5.415
+                     n    err    sat  overv    qd95
+knee_actuator                                      
+A1-ABAD            173  0.169  0.022  0.000  14.895
+A1-HIP             163  0.168  0.020  0.000  14.863
+A1-KNEE            178  0.178  0.000  0.000  14.811
+ANYdrive-3         147  0.219  0.093  0.090  13.411
+Bota-Roboticer-50  174  0.174  0.024  0.023  14.086
+HEBI-X8-16          55  0.273  0.215  0.199  10.668
+MAB-MD80            43  0.231  0.362  0.000  15.212
+MIT-Cheetah-3      135  0.152  0.000  0.000  14.897
+ODrive-D5065-DD     13  0.265  0.585  0.000  14.561
+TMotor-AK10-9      170  0.167  0.000  0.000  14.890
+TMotor-AK80-6       65  0.165  0.108  0.000  15.003
+TMotor-AK80-9      111  0.151  0.009  0.000  14.988
+Unitree-A1         127  0.160  0.000  0.000  14.959
+Unitree-B1          46  0.183  0.000  0.000  15.063
+
+== 4. per generation and Spearman
+ gen  reward  ep_len  base_contact  value_loss  noise  lin_track  mass_sd  frac_overload  stand_fall  stand_h_sd  stand_pitch_sd  trot_pitch_sd
+   7  73.316 796.585         0.208     341.668  0.435      5.486    1.886           0.03        0.00       0.071           8.432          5.265
+   8  79.346 770.606         0.182     150.397  0.478      5.399    1.906           0.04        0.01       0.068           9.988          8.492
+   9 137.466 939.456         0.078     142.130  0.469      6.944    2.016           0.01        0.04       0.079          13.165         13.824
+  10 132.487 926.761         0.078     140.958  0.491      6.744    1.848           0.02        0.06       0.082          12.738          8.851
+  11 129.985 892.568         0.101     131.265  0.497      6.819    2.076           0.02        0.09       0.082          14.655         14.370
+  12 105.428 806.583         0.085     198.824  0.509      6.097    2.202           0.04        0.06       0.091          15.624         14.021
+  13 102.962 843.308         0.113     141.703  0.511      6.265    2.147           0.03        0.10       0.086          14.018         14.408
+  14  31.759 701.409         0.308      76.457  0.485      3.443    1.908           0.05        0.13       0.097          16.340         13.505
+  15 107.799 891.340         0.087     406.474  0.475      6.356    2.255           0.07        0.10       0.094          15.919         15.654
+  16  88.612 738.290         0.078     380.217  0.500      5.364    1.958           0.10        0.15       0.091          16.262         18.824
+  17  55.766 664.839         0.148     257.843  0.523      4.711    2.630           0.15        0.10       0.091          13.757         19.123
+  18  34.045 616.646         0.186     162.966  0.524      3.991    2.971           0.18        0.09       0.105          15.461         17.675
+  19 -27.711  82.752         0.162     167.504  0.523      0.637    2.385           0.30        0.16       0.123          18.754         16.201
+  20 -27.987  86.313         0.177     177.728  0.509      0.597    3.213           0.25        0.19       0.125          16.238         15.952
+  21 -31.229  81.471         0.165     244.357  0.522      0.529    3.769           0.28        0.21       0.139          19.883         20.091
+  22  13.224 471.049         0.168     191.859  0.538      2.753    3.282           0.28        0.09       0.132          15.988         17.060
+           frac_overload  stand_fall  stand_h_sd  mass_sd
+reward             -0.86       -0.61       -0.74    -0.61
+ep_len             -0.93       -0.64       -0.78    -0.68
+lin_track          -0.90       -0.65       -0.79    -0.62
+
+== 5. within generation CMA-ES fitness
+abad abad_actuator  Unitree-B1  A1-KNEE  A1-HIP  MAB-MD80  MIT-Cheetah-3  TMotor-AK80-9  TMotor-AK80-6  Unitree-A1  A1-ABAD  Bota-Roboticer-50  ANYdrive-3  TMotor-AK10-9  HEBI-X8-16  ODrive-D5065-DD
+n                   24.00    31.00    32.0     40.00           47.0          49.00         109.00      129.00   268.00             281.00      123.00         306.00       76.00          1925.00
+fit_z               -1.71    -1.64    -1.1     -0.84           -0.7          -0.53          -0.43       -0.31    -0.28              -0.16       -0.11          -0.05        0.12             0.23
+hip hip_actuator  Unitree-B1  MAB-MD80  ODrive-D5065-DD  HEBI-X8-16  ANYdrive-3  A1-KNEE  TMotor-AK80-6  A1-ABAD  A1-HIP  MIT-Cheetah-3  TMotor-AK80-9  Bota-Roboticer-50  Unitree-A1  TMotor-AK10-9
+n                  41.00     33.00             25.0       30.00       25.00    29.00          39.00    58.00  492.00        1065.00         129.00            1259.00      175.00          40.00
+fit_z              -1.24     -1.06             -1.0       -0.76       -0.39    -0.15          -0.14    -0.11   -0.02          -0.01           0.05               0.11        0.14           0.23
+knee knee_actuator  ODrive-D5065-DD  HEBI-X8-16  ANYdrive-3  Unitree-B1  MAB-MD80  A1-KNEE  TMotor-AK10-9  Bota-Roboticer-50  TMotor-AK80-9  A1-HIP  Unitree-A1  TMotor-AK80-6  MIT-Cheetah-3  A1-ABAD
+n                        36.00        39.0        33.0       36.00    156.00   125.00          28.00              34.00        1781.00   96.00       37.00         878.00          84.00    77.00
+fit_z                    -2.28        -1.5        -1.0       -0.59     -0.26    -0.05          -0.03               0.03           0.05    0.08        0.09           0.13           0.13     0.23
+                n  fit_z
+overload                
+(0.0, 0.5]   2180  0.011
+(0.5, 0.75]   322 -0.037
+(0.75, 1.0]   557  0.141
+(1.0, 1.5]    271 -0.040
+(1.5, 10.0]   110 -0.727
+
+== 6. geometry box against admissibility, random phase stand test
+                     n   fell   h_sd  pitch_sd
+in_box admissible                             
+False  False       527  0.188  0.118    18.855
+       True        744  0.078  0.084    14.101
+True   False        55  0.000  0.075    10.795
+       True        274  0.004  0.058     9.235
+collapsers 158 caught StandingFilter 0.91 adequacy 0.63 either 0.96
+pass both n 829 fell 0.008 h_sd 0.068 pitch_sd 10.13
+
+== 7. sag normalised gains, stand test
+actuator fell 0.055 h_sd 0.062 pitch_sd 12.73
+baseline fell 0.001 h_sd 0.038 pitch_sd 7.66
+actuator both filters, sag normalised: n 829 fell 0.025 h_sd 0.040
+     kp_ratio_hip  kp_ratio_knee
+0.5           2.0           1.00
+0.9           2.0           1.48
+1.0           2.0           2.00
