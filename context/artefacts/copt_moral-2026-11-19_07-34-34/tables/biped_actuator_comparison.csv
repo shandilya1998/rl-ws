@@ -1,0 +1,6 @@
+Joint,Baseline actuator,Peak torque (N m),Peak speed (rad/s),Mass (kg),Optimised actuator,Peak torque (N m),Peak speed (rad/s),Mass (kg)
+Abad,TRON1-ABAD,60,23,0.95,TMotor-AK10-9,53,33.5,0.94
+Hip pitch,TRON1-HIP,60,20,1.469,TMotor-AK10-9,53,33.5,0.94
+Knee,TRON1-KNEE,90,14,1.45,TRON1-KNEE,90,14,1.45
+Ankle,TRON1-ANKLE,40,20,0.95,MIT-Cheetah-3,34,25,0.5
+Robot mass (kg),21.33,,,,18.83,,,

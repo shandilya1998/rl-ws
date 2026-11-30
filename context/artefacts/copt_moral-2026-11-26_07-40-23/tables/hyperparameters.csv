@@ -1,0 +1,13 @@
+Symbol,Description,Value
+N,Number of Policy Evaluation steps per Policy Update,25
+M,Number of Policy Update per Design Update,400
+D,Number of Policy Updates with Randomly Sampled Designs,7500
+P,Design Population Size,64
+,Link Length Precision,2 decimal points (1 cm length resolution)
+,Link Length Range,±35% baseline length
+,"Bend Offset Range, Hip Pitch and Knee",±0.25 rad and ±0.35 rad
+,Actuator Catalogue,"15 actuators for each of 4 joints, from a window of up to 3 at or above the TRON1 actuator"
+,Stiffness and Damping Scale Range,0.5 to 1.5 and 0.5 to 1.25 of baseline gains
+,Designs Explored,3200 over 50 generations
+T,Total Number of Policy Updates,"28000, the last 400 fine-tuning"
+t,Total Framework Training Time,80 hours to completion

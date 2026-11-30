@@ -1,0 +1,16 @@
+Actuator,Peak effort (N m),Peak velocity (rad/s),Mass (kg)
+ODrive-D5065-DD,5,200,0.395
+TMotor-AK80-6,12,89.5,0.485
+MAB-MD80,12,89.5,0.485
+ANYdrive-3,40,12,1.1
+TMotor-AK80-9,22,59.7,0.485
+Bota-Roboticer-50,50,15,0.95
+Unitree-A1,33.5,21,0.605
+TMotor-AK10-9,53,33.5,0.94
+MIT-Cheetah-3,34,25,0.5
+HEBI-X8-16,38,1.57,0.49
+Unitree-B1,210,18,1.95
+TRON1-ABAD,60,23,0.95
+TRON1-HIP,60,20,1.469
+TRON1-KNEE,90,14,1.45
+TRON1-ANKLE,40,20,0.95

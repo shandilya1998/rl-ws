@@ -1,0 +1,12 @@
+{
+  "checkpoint_iteration": 8000,
+  "source": "designs/base_design.csv, the run's base design",
+  "parameters": {
+    "thigh_length_scale": 1.0,
+    "shank_length_scale": 1.0,
+    "thigh_bend_offset": 0.0,
+    "knee_bend_offset": 0.0
+  },
+  "picks": {},
+  "picks_applied": {}
+}

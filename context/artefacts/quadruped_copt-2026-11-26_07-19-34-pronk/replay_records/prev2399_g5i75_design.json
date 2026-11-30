@@ -1,0 +1,20 @@
+{
+  "checkpoint_iteration": 2399,
+  "source": "designs/base_design.csv, the run's base design",
+  "parameters": {
+    "thigh_length_scale": 0.9927452805002398,
+    "shank_length_scale": 1.0013666632985356,
+    "thigh_bend_offset": 0.0195475613688457,
+    "knee_bend_offset": 0.0450146516519264
+  },
+  "picks": {
+    "abad": "TMotor-AK80-6",
+    "hip": "TMotor-AK80-6",
+    "knee": "MIT-Cheetah-3"
+  },
+  "picks_applied": {
+    "abad": "TMotor-AK80-6",
+    "hip": "TMotor-AK80-6",
+    "knee": "MIT-Cheetah-3"
+  }
+}

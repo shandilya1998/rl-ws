@@ -1,0 +1,11 @@
+Parameter,Baseline,"Optimised design, generation 53"
+Thigh length (m),0.3,0.29
+Shank length (m),0.35,0.29
+Thigh length change (%),0,-3.3
+Shank length change (%),0,-17.1
+Hip pitch bend offset (deg),0,6.3
+"Hip pitch bend, true value (deg)",-145,-138.7
+Knee bend offset (deg),0,-13.75
+"Knee bend, true value (deg)",-40,-53.75
+Ankle bend offset (deg),0,7.45
+"Ankle bend, true value (deg)",40,47.45

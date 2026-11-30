@@ -1,0 +1,6 @@
+share of standing designs refused under abad 0.10, hip 0.10 and the knee threshold given, peak_factor 2
+linklength donor n=1947 knee max 0.481 q99 0.446 | 0.45 0.009 0.50 0.000 0.55 0.000 0.60 0.000
+launch     donor n=1353 knee max 0.581 q99 0.529 | 0.45 0.086 0.50 0.024 0.55 0.006 0.60 0.000
+launch     shelf n= 905 knee max 1.161 q99 1.065 | 0.45 0.734 0.50 0.667 0.55 0.609 0.60 0.560
+widened    donor n=1138 knee max 0.686 q99 0.608 | 0.45 0.130 0.50 0.076 0.55 0.032 0.60 0.011
+widened    shelf n= 755 knee max 1.151 q99 1.063 | 0.45 0.668 0.50 0.617 0.55 0.574 0.60 0.542

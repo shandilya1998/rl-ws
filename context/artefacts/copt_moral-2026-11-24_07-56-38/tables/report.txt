@@ -1,0 +1,359 @@
+## R1 biped, per-iteration record around the first swap
+# copt_moral_2026-11-24_07-56-38
+it    mean_rewa mean_epis value_fun surrogate  symmetry learning_ base_heig  time_out modify_pu
+380        70.4       370      3.64    0.0223   0.00153     1e-05     0.336     0.207       0.5
+385        57.7       313      2.57   0.00586   0.00158  3.37e-05     0.335     0.233       0.5
+389        61.7       328       2.8   0.00604   0.00163   1.5e-05     0.293     0.247       0.5
+395        65.9       348      2.46   0.00342   0.00165  0.000171     0.281     0.253       0.5
+399        62.6       361      2.55   0.00762   0.00186     0.001     0.304     0.273     0.505
+400        2.56      23.1        19     0.231     0.242     1e-05      0.29      0.27     0.625
+401        5.31      46.9      28.2     0.148     0.106     1e-05     0.335     0.232     0.625
+402        2.49        31      12.2    0.0467    0.0194   1.5e-05     0.753    0.0443     0.625
+403        2.92      37.6      7.43    0.0303     0.013  3.37e-05     0.815   0.00821     0.625
+405        3.77      37.8      4.62     0.027   0.00795  2.25e-05     0.828         0     0.625
+410         3.3      37.3         2    0.0178   0.00695  2.25e-05     0.829         0     0.625
+420        4.32      40.8      1.02    0.0124   0.00467  5.06e-05     0.796         0     0.625
+# copt_moral_2026-11-19_07-34-34
+it    mean_rewa mean_epis value_fun surrogate  symmetry learning_ base_heig  time_out modify_pu
+380         234       597      4.57   0.00677   0.00404  0.000384     0.531      0.38       0.5
+385         270       678       4.2   0.00634   0.00353  0.000384     0.518     0.399       0.5
+389         293       716      5.12   0.00519   0.00335  0.000384     0.498     0.422       0.5
+395         302       755      4.54   0.00987   0.00552  0.000256     0.461     0.461       0.5
+399         310       744      4.69   0.00597   0.00352     0.001     0.434     0.491     0.505
+400        2.97      17.9      12.6    0.0171   0.00643  0.000132     0.407     0.476     0.625
+401        7.11      45.6      5.32    0.0131    0.0054  5.85e-05     0.399     0.483     0.625
+402        14.3      69.3      2.79    0.0136   0.00555  5.85e-05     0.402     0.479     0.625
+403        24.2      92.2      2.49   0.00816   0.00408  0.000132     0.408     0.471     0.625
+405        38.8       131      2.26   0.00942   0.00413  0.000296     0.397     0.484     0.625
+410        84.5       233      1.66   0.00949   0.00382  0.000132     0.371     0.514     0.625
+420         175       445      6.47   0.00695   0.00474  0.000444     0.337     0.552     0.625
+
+## R2 biped, per-generation means over iterations 400g+50 to 400g+399 (learning rate as median)
+# copt_moral_2026-11-24_07-56-38
+gen   mean_rewa mean_epis value_fun model_est   entropy mean_nois learning_  time_out
+0          22.5       119      3.13  0.000195      9.24      0.77  0.000171    0.0293
+1          13.4      43.5      1.66   0.00277      7.16     0.601  4.22e-05         0
+2          35.7       109      4.22   0.00431       6.8     0.578  3.37e-05    0.0126
+3           139       376      5.95   0.00525      7.69     0.644  3.37e-05     0.195
+4           205       501      5.75   0.00527      8.19     0.686  5.06e-05     0.374
+5           362       778      5.22     0.005      8.38     0.704  3.37e-05     0.671
+6           102       243      3.94    0.0079      8.17     0.687  3.37e-05     0.128
+7           363       813      5.59    0.0074      8.51     0.715  3.37e-05     0.642
+8           351       797      7.59    0.0075       8.9      0.75  3.37e-05     0.584
+9          8.47      41.2      3.77   0.00987      8.96     0.755  3.37e-05  1.18e-05
+10          206       505      10.8   0.00967      9.13     0.772  5.06e-05     0.199
+11          295       738      9.81   0.00953      9.65     0.824  3.37e-05     0.451
+12          301       730      9.38    0.0103      9.74     0.834  3.37e-05      0.47
+13          317       775      9.13    0.0102      9.79     0.839  3.37e-05     0.554
+14          300       744      8.86   0.00964       9.8     0.841  3.37e-05      0.54
+15          309       760      8.64    0.0104      9.76     0.836  3.37e-05     0.531
+16          259       660      8.31    0.0111       9.7     0.829  3.37e-05     0.495
+17          203       489      7.21   0.00939      9.64     0.822  3.37e-05     0.582
+18          294       732      8.49    0.0111      9.52      0.81  3.37e-05     0.532
+19          229       566      5.94   0.00569      9.28     0.786  3.37e-05     0.395
+20          412       881      5.15   0.00359      8.89     0.751  3.37e-05     0.787
+21          433       897      4.77   0.00356      8.46     0.715  3.37e-05     0.813
+22          442       905      4.58   0.00339      8.09     0.686  3.37e-05     0.828
+23          442       912      4.46    0.0035      7.78     0.662  2.25e-05     0.839
+24          443       917      4.19   0.00259      7.46      0.64  2.25e-05     0.849
+# copt_moral_2026-11-19_07-34-34
+gen   mean_rewa mean_epis value_fun model_est   entropy mean_nois learning_  time_out
+0          88.7       295      4.87  8.19e-05      7.79     0.644  0.000384     0.132
+1           447       897      3.67  0.000896      7.57     0.632  0.000171     0.826
+2           458       895      4.18   0.00157      7.72     0.648  0.000171     0.826
+3           421       871      5.69   0.00253       8.2     0.688  0.000171     0.772
+4           343       784      9.24   0.00255      8.96     0.759  0.000171     0.615
+5           360       817      8.33   0.00333      9.17     0.781  0.000171     0.654
+6           365       822      8.13   0.00462      9.06     0.772  0.000256     0.674
+7           367       824      7.68   0.00409       8.9     0.757  0.000256      0.68
+8           375       839      7.29   0.00472      8.63     0.734  0.000171     0.706
+9           374       844      7.55   0.00709       8.5     0.724  0.000171     0.705
+10          336       803      9.03   0.00674      8.95     0.764  0.000256     0.663
+11          264       689      10.3   0.00731      8.96     0.762  0.000171       0.6
+12          263       676      10.6   0.00712       9.2     0.783  0.000256     0.544
+13          211       576      11.7   0.00772      9.58     0.819  0.000256     0.503
+14          209       573      11.4   0.00764      9.77     0.839  0.000256      0.48
+15          306       725      8.56   0.00518      9.41     0.804  0.000256     0.639
+16          406       849       7.5    0.0062      8.68     0.737  0.000256      0.77
+17          430       879      5.11   0.00245       8.4     0.715  0.000171     0.806
+18          434       870      4.69   0.00143      7.93     0.677  0.000171     0.826
+19          437       893      4.47   0.00151      7.53     0.647  0.000171     0.827
+20          392       832      5.17   0.00122      7.51     0.645  0.000171     0.799
+21          443       910      4.38  0.000979      6.84     0.595  0.000171     0.841
+22          420       882      4.47   0.00104      6.73      0.59  0.000171     0.823
+23          396       854      4.58  0.000787       6.5     0.577  0.000171       0.8
+24          412       879      4.33   0.00121      6.05     0.548  0.000171     0.819
+# copt_moral_2026-10-26_04-55-55
+gen   mean_rewa mean_epis value_fun model_est   entropy mean_nois learning_  time_out
+0           160       420      5.28  0.000105         8     0.661  0.000384      0.27
+1           435       869      3.63  0.000191      8.03     0.671  0.000171     0.818
+2           434       860      4.36  0.000251      8.28     0.697  0.000171     0.787
+3           393       822      9.53  0.000299      8.62     0.727  3.37e-05     0.713
+4           352       792       9.8  0.000354      9.48     0.811  0.000256     0.603
+5           361       812      8.29  0.000431      9.51     0.819  0.000256     0.646
+6           358       818      13.9  0.000516      9.42     0.811  0.000114     0.664
+7           369       820      7.68  0.000599      9.01     0.772  0.000256      0.67
+8           375       822      7.06  0.000628      8.68     0.741  0.000171     0.687
+9           376       832  1.16e+04  0.000645      8.35     0.712  0.000171      0.71
+10          384       838      7.09  0.000739      7.97     0.685  0.000114     0.732
+11          387       847      5.94  0.000817      7.76     0.668  0.000171     0.739
+12          386       843      5.65  0.000782      7.42     0.643  0.000171     0.742
+13          388       846      5.44  0.000879      7.11      0.62  0.000171     0.746
+14          381       836      5.76  0.000903      7.27     0.632  0.000171     0.733
+15          391       848      5.59  0.000744      7.22     0.629  0.000171     0.742
+16          398       852      5.24  0.000652      6.94     0.609  0.000171     0.761
+17          397       868      4.98  0.000701      6.61     0.587  0.000171     0.775
+18          398       871      4.79  0.000669      6.34     0.569  0.000142     0.781
+19          399       874      4.65  0.000613      6.05     0.551  0.000114     0.787
+20          395       871      4.82  0.000489      5.89      0.54  0.000114     0.778
+21          398       877      4.56  0.000423      5.68     0.526  0.000114     0.793
+22          403       885      4.48  0.000358      5.41     0.511  0.000114     0.801
+23          402       886      4.24  0.000275      5.16     0.498  0.000114     0.808
+24          400       888      4.45  0.000217      5.11     0.495  0.000114     0.812
+
+## R3 biped, the first update after a swap
+# copt_moral_2026-11-24_07-56-38
+ swap 400: surrogate 0.0093 -> 0.2314, mirror 0.0017 -> 0.2422, value 2.54 -> 18.98, lr after update 1.00e-05, episode length 5 to 49 its after 39
+ swap 800: surrogate 0.0189 -> 0.2557, mirror 0.0056 -> 0.1249, value 1.80 -> 18.49, lr after update 1.00e-05, episode length 5 to 49 its after 48
+ swap 2000: surrogate 0.0102 -> 0.2755, mirror 0.0068 -> 0.3162, value 4.56 -> 73.76, lr after update 1.00e-05, episode length 5 to 49 its after 475
+ swap 2400: surrogate 0.0088 -> 0.5192, mirror 0.0064 -> 5.9199, value 4.32 -> 52.07, lr after update 1.00e-05, episode length 5 to 49 its after 17
+ swap 3600: surrogate 0.0066 -> 0.1919, mirror 0.0063 -> 1.9115, value 7.76 -> 163.88, lr after update 1.00e-05, episode length 5 to 49 its after 33
+# copt_moral_2026-11-19_07-34-34
+ swap 400: surrogate 0.0084 -> 0.0171, mirror 0.0042 -> 0.0064, value 4.67 -> 12.58, lr after update 1.32e-04, episode length 5 to 49 its after 549
+ swap 800: surrogate 0.0069 -> 0.0600, mirror 0.0040 -> 0.0273, value 3.38 -> 16.61, lr after update 1.00e-05, episode length 5 to 49 its after 604
+ swap 2000: surrogate 0.0049 -> 0.0275, mirror 0.0050 -> 0.0206, value 9.63 -> 10.76, lr after update 1.00e-05, episode length 5 to 49 its after 561
+ swap 2400: surrogate 0.0043 -> 0.0506, mirror 0.0043 -> 0.0132, value 7.98 -> 10.92, lr after update 1.00e-05, episode length 5 to 49 its after 563
+ swap 3600: surrogate 0.0037 -> 0.1528, mirror 0.0035 -> 0.1208, value 6.94 -> 19.45, lr after update 1.00e-05, episode length 5 to 49 its after 574
+
+## R4 value loss spikes in the random phase
+copt_moral_2026-11-24_07-56-38 it<7600: median 7.02, p99 53.9, max 522, its>50 85, of which within 5 its after a swap 53
+copt_moral_2026-11-19_07-34-34 it<6000: median 8.05, p99 16.5, max 47, its>50 0, of which within 5 its after a swap 0
+copt_moral_2026-10-26_04-55-55 it<6000: median 6.34, p99 24.7, max 3826756, its>50 5, of which within 5 its after a swap 0
+quadruped_copt_2026-11-24_07-35-34 it<3600: median 22.56, p99 3216.2, max 6507, its>50 1489, of which within 5 its after a swap 7
+quadruped_copt_2026-10-23_10-36-49 it<3600: median 2.05, p99 137.5, max 211391, its>50 201, of which within 5 its after a swap 4
+
+## R5 quadruped, the opening of generation 0
+# quadruped_copt_2026-11-24_07-35-34
+its        mean_rewa mean_nois learning_ value_fun feet_air_ rew_lin_v
+   0-9         -28.5     0.997  3.37e-05        36   -0.0544      0.33
+  10-49        -25.3     0.978  2.25e-05      2.52    -0.341      2.01
+  50-99        -10.9     0.907  0.000171      2.16     -0.53      3.13
+ 100-199        22.7     0.781  7.59e-05      2.21    -0.561      3.17
+ 200-299        37.6     0.671  9.49e-05      1.51    -0.515      3.54
+ 300-399        51.4     0.593  5.06e-05      1.13    -0.477       3.5
+# quadruped_copt_2026-11-23_10-24-16
+its        mean_rewa mean_nois learning_ value_fun feet_air_ rew_lin_v
+   0-9           -27     0.179     1e-05       190  0.000246     0.345
+  10-49         38.2      0.18     1e-05      10.8    0.0154      2.64
+  50-99          159     0.183     1e-05      4.57    0.0616       6.5
+ 100-199         237     0.189   1.5e-05      1.64     0.115      8.57
+ 200-299         264     0.191  3.37e-05     0.731     0.128      9.13
+ 300-399         273     0.188  5.06e-05       0.5     0.133      9.29
+# quadruped_copt_2026-10-23_10-36-49
+its        mean_rewa mean_nois learning_ value_fun feet_air_ rew_lin_v
+   0-9         -36.4     0.998  0.000777      44.2   -0.0374     0.207
+  10-49        -34.8     0.921  0.000483        11    -0.139         1
+  50-99         37.8     0.784  9.49e-05      1.08    -0.418      3.51
+ 100-199         137     0.693     1e-05      1.24    -0.381       6.9
+ 200-299         198     0.582  3.37e-05     0.432    -0.281      8.66
+ 300-399         226     0.479  5.06e-05      1.62    -0.181      9.11
+
+## R6 quadruped, per generation
+# quadruped_copt_2026-11-24_07-35-34
+gen   mean_rewa value_fun model_est   entropy mean_nois learning_ base_cont rew_lin_v
+0          30.3      1.69  0.000439      12.8     0.714  7.59e-05    0.0457      3.36
+1           189      1.03    0.0007      5.92     0.409  3.37e-05    0.0439      8.14
+2           222     0.875  0.000661      1.36     0.283  2.25e-05    0.0307      8.88
+3           192      90.5   0.00279     0.361      0.26     1e-05    0.0291      8.63
+4          -135  1.62e+03   0.00321       1.3     0.279     1e-05     0.324      1.56
+5          57.6      39.4   0.00271      2.59     0.306  3.37e-05      0.07      3.51
+6           144       113   0.00361      3.57     0.332   1.5e-05    0.0439       6.5
+7           172       157   0.00404      4.44     0.355   1.5e-05    0.0602      7.57
+8          17.7       438   0.00384      5.84     0.398   1.5e-05     0.037      4.15
+9         -48.3     0.899   0.00441      6.48     0.419  7.59e-05    0.0129      2.08
+# quadruped_copt_2026-11-23_10-24-16
+gen   mean_rewa value_fun model_est   entropy mean_nois learning_ base_cont rew_lin_v
+0           244      1.47  0.000124     -3.48     0.188  3.37e-05    0.0878      8.64
+1           278      4.06  0.000467     -3.59     0.183  3.37e-05    0.0162      9.38
+2           271        21  0.000374     -1.93     0.209     1e-05    0.0199      9.22
+3           238      66.4   0.00198      0.33     0.252  3.37e-05    0.0305      8.49
+4           194       128   0.00202      2.73     0.307  2.25e-05    0.0442      7.44
+5          95.6      73.3   0.00224       4.4     0.352  3.37e-05    0.0702      4.08
+6           110       163   0.00299      6.16     0.408  5.06e-05     0.119      5.46
+7          7.55      1.24   0.00369      5.23      0.38  5.06e-05    0.0391      1.53
+8         -55.5      2.86   0.00433      3.03      0.32  5.06e-05     0.152      1.52
+9         -3.78      1.24   0.00473     0.497     0.258  5.06e-05    0.0434      1.82
+# quadruped_copt_2026-10-23_10-36-49
+gen   mean_rewa value_fun model_est   entropy mean_nois learning_ base_cont rew_lin_v
+0           166      1.09  0.000386      10.9     0.613  3.37e-05    0.0688      7.55
+1           246       624  0.000492      4.12     0.346  2.25e-05   0.00843      9.26
+2           246      6.73  0.000325       2.1     0.292     1e-05    0.0109      9.13
+3           235      15.5  0.000232      2.08     0.291   1.5e-05    0.0126      8.95
+4            30      39.7  0.000312      2.81     0.309     1e-05    0.0455     0.655
+5          47.7      15.5  0.000234      3.81     0.335  3.37e-05    0.0608      1.83
+6           101      2.46  0.000658      2.89     0.309  3.37e-05    0.0698       4.2
+7           170      2.36  0.000936      1.26      0.27  2.25e-05    0.0462      7.38
+8         -17.2     0.961   0.00142     0.643     0.257     1e-05    0.0252      1.81
+9          1.16      1.36   0.00149     0.267      0.25     1e-05    0.0291      1.92
+
+## R7 quadruped, swap shock ratios (first update over the ten before)
+quadruped_copt_2026-11-24_07-35-34 swap 400: surrogate x13.8, mirror x17.8
+quadruped_copt_2026-11-24_07-35-34 swap 800: surrogate x31.0, mirror x468.7
+quadruped_copt_2026-11-24_07-35-34 swap 1200: surrogate x20.6, mirror x117.5
+quadruped_copt_2026-11-24_07-35-34 swap 1600: surrogate x26.6, mirror x132.5
+quadruped_copt_2026-11-24_07-35-34 swap 2000: surrogate x18.8, mirror x14.9
+quadruped_copt_2026-10-23_10-36-49 swap 400: surrogate x12.2, mirror x13.9
+quadruped_copt_2026-10-23_10-36-49 swap 800: surrogate x15.4, mirror x119.6
+quadruped_copt_2026-10-23_10-36-49 swap 1200: surrogate x22.9, mirror x16.4
+quadruped_copt_2026-10-23_10-36-49 swap 1600: surrogate x24.1, mirror x65.2
+quadruped_copt_2026-10-23_10-36-49 swap 2000: surrogate x28.6, mirror x64.9
+
+## R8 filter refusals per sampling
+# copt_moral_2026-11-24_07-56-38
+    399 ActuatorAdequacyFilter=0 StandingFilter=0 rounds=0
+    799 ActuatorAdequacyFilter=62 StandingFilter=0 rounds=5
+   1199 ActuatorAdequacyFilter=35 StandingFilter=0 rounds=3
+   1599 ActuatorAdequacyFilter=28 StandingFilter=1 rounds=3
+   1999 ActuatorAdequacyFilter=100 StandingFilter=12 rounds=13
+   2399 ActuatorAdequacyFilter=97 StandingFilter=25 rounds=10
+   2799 ActuatorAdequacyFilter=83 StandingFilter=25 rounds=9
+   3199 ActuatorAdequacyFilter=70 StandingFilter=37 rounds=8
+   3599 ActuatorAdequacyFilter=71 StandingFilter=51 rounds=8
+   3999 ActuatorAdequacyFilter=83 StandingFilter=61 rounds=10
+   4399 ActuatorAdequacyFilter=123 StandingFilter=96 rounds=15
+   4799 ActuatorAdequacyFilter=150 StandingFilter=131 rounds=15
+   5199 ActuatorAdequacyFilter=281 StandingFilter=224 rounds=34
+   5599 ActuatorAdequacyFilter=263 StandingFilter=211 rounds=36
+   5999 ActuatorAdequacyFilter=438 StandingFilter=344 rounds=37
+   6399 ActuatorAdequacyFilter=558 StandingFilter=475 rounds=70
+   6799 ActuatorAdequacyFilter=792 StandingFilter=737 rounds=95
+   7199 ActuatorAdequacyFilter=1003 StandingFilter=881 rounds=100
+   7599 ActuatorAdequacyFilter=794 StandingFilter=751 rounds=73
+   7999 ActuatorAdequacyFilter=93 StandingFilter=31 rounds=6
+   8399 ActuatorAdequacyFilter=41 StandingFilter=9 rounds=3
+   8799 ActuatorAdequacyFilter=16 StandingFilter=6 rounds=2
+   9199 ActuatorAdequacyFilter=5 StandingFilter=0 rounds=1
+   9599 ActuatorAdequacyFilter=7 StandingFilter=1 rounds=1
+   9999 ActuatorAdequacyFilter=5 StandingFilter=2 rounds=1
+# quadruped_copt_2026-11-24_07-35-34
+    399 ActuatorAdequacyFilter=0 rounds=0
+    799 ActuatorAdequacyFilter=118 rounds=7
+   1199 ActuatorAdequacyFilter=91 rounds=6
+   1599 ActuatorAdequacyFilter=58 rounds=4
+   1999 ActuatorAdequacyFilter=32 rounds=3
+   2399 ActuatorAdequacyFilter=42 rounds=2
+   2799 ActuatorAdequacyFilter=33 rounds=3
+   3199 ActuatorAdequacyFilter=26 rounds=4
+   3599 ActuatorAdequacyFilter=34 rounds=3
+
+## R9 design boxes per generation, min and max of each geometry parameter
+# copt_moral/2026-11-19_07-34-34
+ g 0 thigh_length_scale[0.988,1.012] shank_length_scale[0.988,1.012] thigh_bend_offset[-0.005,0.005] knee_bend_offset[-0.012,0.012] picks abad:1 hip:1 knee:1 ankle:1
+ g 1 thigh_length_scale[0.972,1.027] shank_length_scale[0.972,1.028] thigh_bend_offset[-0.011,0.011] knee_bend_offset[-0.028,0.028] picks abad:2 hip:2 knee:2 ankle:2
+ g 2 thigh_length_scale[0.956,1.044] shank_length_scale[0.956,1.044] thigh_bend_offset[-0.018,0.017] knee_bend_offset[-0.040,0.044] picks abad:3 hip:3 knee:3 ankle:3
+ g 5 thigh_length_scale[0.909,1.090] shank_length_scale[0.913,1.092] thigh_bend_offset[-0.037,0.037] knee_bend_offset[-0.091,0.088] picks abad:6 hip:6 knee:6 ankle:6
+ g 8 thigh_length_scale[0.864,1.140] shank_length_scale[0.861,1.137] thigh_bend_offset[-0.055,0.055] knee_bend_offset[-0.132,0.133] picks abad:9 hip:9 knee:9 ankle:9
+ g14 thigh_length_scale[0.769,1.224] shank_length_scale[0.764,1.228] thigh_bend_offset[-0.092,0.094] knee_bend_offset[-0.234,0.235] picks abad:15 hip:15 knee:12 ankle:14
+# copt_moral/2026-11-24_07-56-38
+ g 0 thigh_length_scale[0.975,1.023] shank_length_scale[0.975,1.025] thigh_bend_offset[-0.024,0.024] knee_bend_offset[-0.025,0.025] picks abad:1 hip:1 knee:1 ankle:1
+ g 1 thigh_length_scale[0.949,1.051] shank_length_scale[0.953,1.050] thigh_bend_offset[-0.051,0.051] knee_bend_offset[-0.051,0.051] picks abad:2 hip:2 knee:2 ankle:1
+ g 2 thigh_length_scale[0.927,1.077] shank_length_scale[0.923,1.073] thigh_bend_offset[-0.075,0.076] knee_bend_offset[-0.076,0.078] picks abad:3 hip:3 knee:3 ankle:2
+ g 5 thigh_length_scale[0.851,1.153] shank_length_scale[0.850,1.154] thigh_bend_offset[-0.131,0.151] knee_bend_offset[-0.153,0.152] picks abad:5 hip:5 knee:5 ankle:3
+ g 8 thigh_length_scale[0.765,1.232] shank_length_scale[0.770,1.202] thigh_bend_offset[-0.160,0.232] knee_bend_offset[-0.234,0.226] picks abad:8 hip:8 knee:8 ankle:6
+ g14 thigh_length_scale[0.606,1.386] shank_length_scale[0.604,1.386] thigh_bend_offset[-0.244,0.337] knee_bend_offset[-0.327,0.392] picks abad:13 hip:11 knee:10 ankle:9
+# quadruped_copt/2026-10-23_10-36-49
+ g 0 thigh_length_scale[0.972,1.027] shank_length_scale[0.972,1.028] thigh_bend_offset[-0.011,0.011] knee_bend_offset[-0.028,0.028] picks 
+ g 1 thigh_length_scale[0.956,1.044] shank_length_scale[0.956,1.044] thigh_bend_offset[-0.018,0.017] knee_bend_offset[-0.040,0.044] picks 
+ g 2 thigh_length_scale[0.940,1.059] shank_length_scale[0.940,1.059] thigh_bend_offset[-0.024,0.024] knee_bend_offset[-0.060,0.059] picks 
+ g 5 thigh_length_scale[0.893,1.104] shank_length_scale[0.897,1.106] thigh_bend_offset[-0.042,0.043] knee_bend_offset[-0.106,0.101] picks 
+ g 8 thigh_length_scale[0.850,1.152] shank_length_scale[0.851,1.155] thigh_bend_offset[-0.061,0.062] knee_bend_offset[-0.154,0.153] picks 
+ g14 thigh_length_scale[0.755,1.249] shank_length_scale[0.759,1.250] thigh_bend_offset[-0.095,0.100] knee_bend_offset[-0.243,0.236] picks 
+# quadruped_copt/2026-11-24_07-35-34
+ g 0 thigh_length_scale[0.975,1.025] shank_length_scale[0.975,1.025] thigh_bend_offset[-0.024,0.024] knee_bend_offset[-0.025,0.025] picks abad:1 hip:1 knee:1
+ g 1 thigh_length_scale[0.954,1.046] shank_length_scale[0.955,1.046] thigh_bend_offset[-0.046,0.046] knee_bend_offset[-0.045,0.046] picks abad:2 hip:2 knee:1
+ g 2 thigh_length_scale[0.932,1.068] shank_length_scale[0.934,1.066] thigh_bend_offset[-0.068,0.066] knee_bend_offset[-0.067,0.068] picks abad:2 hip:2 knee:1
+ g 5 thigh_length_scale[0.869,1.130] shank_length_scale[0.873,1.133] thigh_bend_offset[-0.133,0.132] knee_bend_offset[-0.131,0.128] picks abad:4 hip:4 knee:3
+ g 8 thigh_length_scale[0.811,1.198] shank_length_scale[0.803,1.194] thigh_bend_offset[-0.194,0.194] knee_bend_offset[-0.185,0.193] picks abad:6 hip:6 knee:5
+
+## R10 actuator values outside every earlier generation, and the reward after the swap
+===== copt_moral/2026-11-24_07-56-38
+gen  new_vals  share_designs_outside_seen_range  max_rel_excursion  reward(it 400g+5..+49) / prev gen end   eplen
+  0                                           0.00   0.00       1.4 /     nan       34
+  1  abad.eff,abad.vel,hip.vel,knee.eff,knee. 0.89   0.46       4.8 /    63.2       39
+  2  abad.eff,abad.vel,hip.eff,hip.vel,knee.e 0.88   0.50      16.7 /    17.3       48
+  3  hip.eff,knee.vel,ankle.eff               0.55   0.15      49.8 /    76.0      168
+  4  abad.vel,hip.eff,knee.eff,knee.vel       0.31   0.15       4.5 /   176.2       31
+  5                                           0.00   0.00     201.2 /   337.3      475
+  6  abad.eff,hip.vel,knee.eff,ankle.vel      0.59   1.33       0.7 /   388.9       17
+  7  abad.eff,abad.vel,hip.vel                0.31   0.50       6.7 /   332.0       78
+  8  abad.vel,hip.eff,knee.vel                0.36   0.46      39.2 /   412.1      149
+  9  knee.eff                                 0.05   0.03       1.1 /   370.7       33
+ 10  abad.eff,hip.eff,ankle.eff,ankle.vel     0.20   1.33       1.2 /    17.4       23
+ 11                                           0.00   0.00      96.6 /   294.2      340
+ 12  abad.eff,abad.vel,hip.eff,hip.vel        0.20   0.78      44.4 /   316.7      190
+ 13  abad.eff,abad.vel,ankle.eff,ankle.vel    0.12   0.50     179.3 /   321.8      522
+ 14                                           0.00   0.00     169.4 /   328.6      473
+ 15  knee.eff,knee.vel                        0.02   0.78      64.3 /   311.2      278
+ 16  abad.eff,abad.vel,hip.eff,hip.vel,knee.e 0.12   2.35      20.6 /   321.3       99
+ 17  ankle.eff,ankle.vel                      0.02   1.23      55.6 /   285.0      180
+ 18                                           0.00   0.00      23.1 /   214.3      173
+ 19                                           0.00   0.00      -0.1 /   301.4       29
+===== copt_moral/2026-11-19_07-34-34
+gen  new_vals  share_designs_outside_seen_range  max_rel_excursion  reward(it 400g+5..+49) / prev gen end   eplen
+  0                                           0.00   0.00       3.3 /     nan       39
+  1  abad.eff,abad.vel,hip.vel,knee.eff,knee. 0.95   0.46     224.4 /   253.0      549
+  2  abad.eff,abad.vel,hip.eff,hip.vel,knee.e 0.76   0.50     308.9 /   480.9      604
+  3  hip.eff,knee.vel,ankle.eff               0.54   0.15     291.5 /   452.5      596
+  4  abad.vel,hip.eff,knee.eff,knee.vel,ankle 0.61   0.15     243.9 /   408.7      545
+  5  abad.eff,hip.vel,knee.eff,ankle.vel      0.53   1.33     247.8 /   332.8      561
+  6  abad.eff,abad.vel,hip.vel                0.22   0.50     251.8 /   362.1      563
+  7  abad.vel,hip.eff,knee.vel                0.35   0.46     255.3 /   369.2      572
+  8  knee.eff,ankle.eff                       0.16   0.50     257.3 /   370.6      582
+  9  abad.eff,hip.eff,ankle.eff,ankle.vel     0.31   1.33     249.1 /   375.3      574
+ 10  abad.eff,abad.vel,hip.eff,hip.vel,knee.e 0.28   1.33     216.9 /   372.9      538
+ 11  abad.eff,abad.vel,hip.eff,hip.vel,knee.v 0.24   0.50     139.5 /   345.5      436
+ 12                                           0.00   0.00     178.1 /   280.6      468
+ 13  abad.vel,hip.vel,ankle.vel               0.22   0.12     136.7 /   264.5      381
+ 14  abad.eff,abad.vel,hip.eff,hip.vel        0.14   1.23     131.3 /   216.1      372
+ 15                                           0.00   0.00     206.0 /   219.7      502
+===== quadruped_copt/2026-11-24_07-35-34
+gen  new_vals  share_designs_outside_seen_range  max_rel_excursion  reward(it 400g+5..+49) / prev gen end   eplen
+  0                                           0.00   0.00     -25.4 /     nan      594
+  1                                           0.00   0.00      52.2 /    62.9      642
+  2                                           0.00   0.00     126.2 /   218.7      653
+  3  abad.eff,abad.vel,hip.eff,hip.vel,knee.e 0.84   0.49      87.9 /   222.3      658
+  4  abad.eff,hip.eff,knee.vel                0.70   0.50     -84.7 /   186.3      485
+  5                                           0.00   0.00      10.4 /   -94.1      640
+  6  knee.eff                                 0.27   0.23      49.0 /    85.8      652
+  7  abad.vel,hip.vel                         0.32   0.27     114.4 /   154.2      645
+  8                                           0.00   0.00       0.5 /   162.0      647
+  9                                           0.00   0.00     -69.8 /    69.5      655
+
+## R11 the actor first layer, actuator columns
+copt_moral/2026-11-24_07-56-38 it399: |W_proprio| row-norm median 0.976, |W_act| row-norm median 0.154, |W_est| 0.319; act preact at donor: median |.| 0.75, 95% 6.93; bias median |.| 0.021
+      next gen 1: 0.89 of designs carry a non-donor pick; first-layer shift on them, median over units 0.47, mean over units of max design 1.05
+      std of first-layer preact from proprio (unit-var inputs) median 0.98
+copt_moral/2026-11-24_07-56-38 it799: |W_proprio| row-norm median 1.060, |W_act| row-norm median 0.154, |W_est| 0.541; act preact at donor: median |.| 1.10, 95% 5.03; bias median |.| 0.021
+      next gen 2: 1.00 of designs carry a non-donor pick; first-layer shift on them, median over units 0.81, mean over units of max design 2.32
+      std of first-layer preact from proprio (unit-var inputs) median 1.06
+copt_moral/2026-11-24_07-56-38 it3599: |W_proprio| row-norm median 1.097, |W_act| row-norm median 0.153, |W_est| 1.221; act preact at donor: median |.| 2.06, 95% 5.03; bias median |.| 0.020
+      next gen 9: 1.00 of designs carry a non-donor pick; first-layer shift on them, median over units 0.86, mean over units of max design 3.89
+      std of first-layer preact from proprio (unit-var inputs) median 1.10
+copt_moral/2026-11-24_07-56-38 it7599: |W_proprio| row-norm median 1.116, |W_act| row-norm median 0.152, |W_est| 1.750; act preact at donor: median |.| 2.51, 95% 5.76; bias median |.| 0.021
+      next gen 19: 0.81 of designs carry a non-donor pick; first-layer shift on them, median over units 0.55, mean over units of max design 5.61
+      std of first-layer preact from proprio (unit-var inputs) median 1.12
+quadruped it399: actor in 756, actuator row norm median 0.164 (uniform init expects 0.163), donor preact median 1.44, p95 8.04, bias median 0.018, sum|x| 665
+
+## R12 first layer units held in the ELU flat region by the actuator offset at the donor
+quadruped_copt/2026-11-24_07-35-34 it399: offset < -2 in 0.27 of units, below -1 even at +2 sigma of the proprioceptive pre-activation in 0.23
+quadruped_copt/2026-11-24_07-35-34 it799: offset < -2 in 0.21 of units, below -1 even at +2 sigma of the proprioceptive pre-activation in 0.19
+quadruped_copt/2026-11-24_07-35-34 it1199: offset < -2 in 0.21 of units, below -1 even at +2 sigma of the proprioceptive pre-activation in 0.18
+quadruped_copt/2026-11-24_07-35-34 it1599: offset < -2 in 0.22 of units, below -1 even at +2 sigma of the proprioceptive pre-activation in 0.20
+copt_moral/2026-11-24_07-56-38 it399: offset < -2 in 0.09 of units, below -1 even at +2 sigma of the proprioceptive pre-activation in 0.06
+copt_moral/2026-11-24_07-56-38 it799: offset < -2 in 0.08 of units, below -1 even at +2 sigma of the proprioceptive pre-activation in 0.05
+
+## R13 the critic first layer, column norms over the initial norm, actuator columns against the rest
+copt_moral/2026-11-24_07-56-38 it399: actuator columns median 1.81, other columns median 1.96, 90th percentile 3.73
+copt_moral/2026-11-24_07-56-38 it3999: actuator columns median 4.07, other columns median 3.41, 90th percentile 6.64
+quadruped_copt/2026-11-24_07-35-34 it399: actuator columns median 1.68, other columns median 1.69, 90th percentile 5.05
+quadruped_copt/2026-11-24_07-35-34 it1599: actuator columns median 2.65, other columns median 2.32, 90th percentile 5.87

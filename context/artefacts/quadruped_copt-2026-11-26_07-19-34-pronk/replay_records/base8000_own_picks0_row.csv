@@ -1,0 +1,2 @@
+design,thigh_length_scale,shank_length_scale,thigh_bend_offset,knee_bend_offset,abad_actuator,hip_actuator,knee_actuator
+base,1.0,1.0,0.0,0.0,ODrive-D5065-DD,ODrive-D5065-DD,TMotor-AK80-9

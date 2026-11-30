@@ -1,0 +1,20 @@
+{
+  "checkpoint_iteration": 7599,
+  "source": "designs/base_design.csv, the run's base design",
+  "parameters": {
+    "thigh_length_scale": 0.7470081134009039,
+    "shank_length_scale": 0.7935554688148011,
+    "thigh_bend_offset": 0.1434882879069607,
+    "knee_bend_offset": 0.1857966312670608
+  },
+  "picks": {
+    "abad": "MAB-MD80",
+    "hip": "MAB-MD80",
+    "knee": "Unitree-A1"
+  },
+  "picks_applied": {
+    "abad": "MAB-MD80",
+    "hip": "MAB-MD80",
+    "knee": "Unitree-A1"
+  }
+}

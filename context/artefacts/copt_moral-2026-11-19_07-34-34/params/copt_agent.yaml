@@ -1,0 +1,137 @@
+seed: 24
+device: cuda:0
+num_steps_per_env: 25
+max_iterations: 45000
+empirical_normalization: false
+obs_groups:
+  policy:
+  - policy
+  critic:
+  - critic
+  encoderIn:
+  - policy
+  gtEncoderOut:
+  - morphologyObs
+clip_actions: null
+save_interval: 400
+experiment_name: copt_moral
+run_name: ''
+logger: tensorboard
+neptune_project: isaaclab
+wandb_project: isaaclab
+resume: false
+load_run: .*
+load_checkpoint: model_.*.pt
+class_name: OnPolicyRunner
+policy:
+  class_name: CoptMorALActorCritic
+  init_noise_std: 1.0
+  noise_std_type: scalar
+  state_dependent_std: false
+  actor_obs_normalization: {}
+  critic_obs_normalization: {}
+  actor_hidden_dims:
+  - 512
+  - 256
+  - 128
+  critic_hidden_dims:
+  - 512
+  - 256
+  - 128
+  activation: elu
+algorithm:
+  class_name: CoptPPO
+  num_learning_epochs: 5
+  num_mini_batches: 4
+  learning_rate: 0.001
+  schedule: adaptive
+  gamma: 0.99
+  lam: 0.95
+  entropy_coef: 0.005
+  desired_kl: 0.01
+  max_grad_norm: 1.0
+  value_loss_coef: 1.0
+  use_clipped_value_loss: true
+  clip_param: 0.2
+  normalize_advantage_per_mini_batch: false
+  rnd_cfg: null
+  symmetry_cfg:
+    use_data_augmentation: true
+    use_mirror_loss: true
+    data_augmentation_func: environments.tasks.locomotion.mdp.symmetry.tron1:compute_symmetric_states
+    mirror_loss_coeff: 0.5
+  estimator_loss_coef: 1.0
+encoder:
+  output_detach: true
+  num_input_dim: {}
+  num_output_dim: 19
+  hidden_dims:
+  - 1024
+  - 512
+  - 256
+  activation: elu
+  orthogonal_init: false
+copt:
+  ea_update_interval: 400
+  ea_late_start: 6000
+  num_individuals: 80
+  randomise_before_late_start: true
+  reinit_lr_each_generation: true
+  eval_duration_s: 4.0
+  eval_seed: 42
+  tolx: 0.02
+  tolfun: 0.8
+  tolfunhist: 0.8
+  tolcat: 0.05
+  finetune_iterations: 400
+  cmaes:
+    design_search: actuator_leg_geometry
+    num_individuals: 80
+    ea_update_interval: 400
+    ea_late_start: 6000
+    param_ranges:
+      thigh_length_scale: !!python/tuple
+      - scale
+      - &id001 !!python/tuple
+        - 0.75
+        - 1.25
+      shank_length_scale: !!python/tuple
+      - scale
+      - *id001
+      thigh_bend_offset: !!python/tuple
+      - offset
+      - !!python/tuple
+        - -0.1
+        - 0.1
+      knee_bend_offset: !!python/tuple
+      - offset
+      - !!python/tuple
+        - -0.25
+        - 0.25
+    sigma0: 0.25
+    seed: 42
+    late_start_prior_divisor: 64
+    max_cma_iter: null
+    tolx: 0.02
+    tolfun: 0.8
+    tolfunhist: 0.8
+    finetune_iterations: 400
+    tolcat: 0.05
+    randomise_before_late_start: true
+    reinit_lr_each_generation: true
+    eval_duration_s: 4.0
+    eval_seed: 42
+    shank_foot_gap: null
+    filters:
+    - StandingFilter
+    filter_params:
+      StandingFilter:
+        num_positions: 16
+        num_torques: 16
+        max_failure_fraction: 0.25
+        position_fraction: 0.25
+        torque_fraction:
+        - 0.5
+        - 1.0
+        soft_limit_factor: 0.9
+        seed: 0

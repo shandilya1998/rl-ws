@@ -1,0 +1,20 @@
+{
+  "checkpoint_iteration": 7599,
+  "source": "designs/base_design.csv, the run's base design",
+  "parameters": {
+    "thigh_length_scale": 1.2053234372528427,
+    "shank_length_scale": 0.7578236568185684,
+    "thigh_bend_offset": 0.0115237625054619,
+    "knee_bend_offset": -0.2104961770080959
+  },
+  "picks": {
+    "abad": "A1-ABAD",
+    "hip": "Unitree-B1",
+    "knee": "Bota-Roboticer-50"
+  },
+  "picks_applied": {
+    "abad": "A1-ABAD",
+    "hip": "Unitree-B1",
+    "knee": "Bota-Roboticer-50"
+  }
+}

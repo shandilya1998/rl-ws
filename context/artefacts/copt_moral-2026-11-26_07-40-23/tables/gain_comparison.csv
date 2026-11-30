@@ -1,0 +1,5 @@
+Joint,Baseline stiffness (N m/rad),Optimised stiffness (N m/rad),Stiffness scale,Baseline damping (N m s/rad),Optimised damping (N m s/rad),Damping scale
+Abad,55,72.2,1.313,13.5,15.08,1.117
+Hip pitch,80,86.8,1.084,13,11.51,0.885
+Knee,60,85.4,1.423,4,3.46,0.865
+Ankle,10,15,1.499,0.5,0.53,1.05

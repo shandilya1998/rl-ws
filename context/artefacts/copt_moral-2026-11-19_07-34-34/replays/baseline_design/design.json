@@ -1,0 +1,22 @@
+{
+  "checkpoint_iteration": 21999,
+  "source": "designs/base_design.csv, the run's base design",
+  "parameters": {
+    "thigh_length_scale": 1.0,
+    "shank_length_scale": 1.0,
+    "thigh_bend_offset": 0.0,
+    "knee_bend_offset": 0.0
+  },
+  "picks": {
+    "abad": "TRON1-ABAD",
+    "hip": "TRON1-HIP",
+    "knee": "TRON1-KNEE",
+    "ankle": "TRON1-ANKLE"
+  },
+  "picks_applied": {
+    "abad": "TRON1-ABAD",
+    "hip": "TRON1-HIP",
+    "knee": "TRON1-KNEE",
+    "ankle": "TRON1-ANKLE"
+  }
+}

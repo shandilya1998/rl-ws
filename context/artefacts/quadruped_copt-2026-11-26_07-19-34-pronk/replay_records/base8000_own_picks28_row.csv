@@ -1,0 +1,2 @@
+design,thigh_length_scale,shank_length_scale,thigh_bend_offset,knee_bend_offset,abad_actuator,hip_actuator,knee_actuator
+base,1.0,1.0,0.0,0.0,MAB-MD80,MAB-MD80,Unitree-A1

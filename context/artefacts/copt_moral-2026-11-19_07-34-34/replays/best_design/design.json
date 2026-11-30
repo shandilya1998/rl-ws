@@ -1,0 +1,24 @@
+{
+  "checkpoint_iteration": 21999,
+  "history_iteration": 21599,
+  "generation": 53,
+  "source": "designs/optimised/final_design.csv, the fine-tuned distribution mean",
+  "parameters": {
+    "thigh_length_scale": 0.9587549781644116,
+    "shank_length_scale": 0.8258277154604059,
+    "thigh_bend_offset": 0.0670169762441195,
+    "knee_bend_offset": -0.2404623114113593
+  },
+  "picks": {
+    "abad": "TMotor-AK10-9",
+    "hip": "TMotor-AK10-9",
+    "knee": "TRON1-KNEE",
+    "ankle": "MIT-Cheetah-3"
+  },
+  "picks_applied": {
+    "abad": "TMotor-AK10-9",
+    "hip": "TMotor-AK10-9",
+    "knee": "TRON1-KNEE",
+    "ankle": "MIT-Cheetah-3"
+  }
+}

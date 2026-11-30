@@ -1,0 +1,320 @@
+################################################################################
+                              Optimised population                              
+
+               final design/source: distribution_mean
+   final design/thigh_length_scale: 0.9588
+   final design/shank_length_scale: 0.8258
+    final design/thigh_bend_offset: 0.0670
+     final design/knee_bend_offset: -0.2405
+                 final design/abad: TMotor-AK10-9
+                  final design/hip: TMotor-AK10-9
+                 final design/knee: TRON1-KNEE
+                final design/ankle: MIT-Cheetah-3
+    final design/spec_trunk_length: 0.2700
+    final design/spec_thigh_length: 0.2900
+    final design/spec_shank_length: 0.2900
+     final design/spec_foot_length: 0.2000
+     final design/spec_body_height: 0.7245
+final design/spec_thigh_bend_offset: 0.1100
+final design/spec_knee_bend_offset: -0.2400
+final design/spec_ankle_bend_offset: 0.1300
+       final design/nominal_height: 0.7245
+           final design/nominal_dx: -0.0149
+        final design/nominal_depth: 0.6565
+         final design/nominal_sole: 0.0680
+           final design/total_mass: 18.8318
+        final design/abad_actuator: TMotor-AK10-9
+final design/abad_actuator_peak_torque: 53.0000
+final design/abad_actuator_peak_speed: 33.5000
+   final design/abad_actuator_mass: 0.9400
+   final design/abad_actuator_cost: 720.0000
+  final design/abad_actuator_ratio: 9.0000
+ final design/abad_actuator_eta_gb: 0.8200
+final design/abad_actuator_diameter: 0.0980
+ final design/abad_actuator_length: 0.0617
+  final design/abad_actuator_index: 13
+final design/abad_actuator_effort_limit: 53.0000
+final design/abad_actuator_velocity_limit: 33.5000
+final design/abad_actuator_saturation_effort: 355.1000
+final design/abad_actuator_armature: 0.0056
+final design/abad_actuator_friction_static: 0.3000
+final design/abad_actuator_friction_dynamic: 0.0200
+final design/abad_actuator_activation_vel: 0.1000
+         final design/hip_actuator: TMotor-AK10-9
+final design/hip_actuator_peak_torque: 53.0000
+final design/hip_actuator_peak_speed: 33.5000
+    final design/hip_actuator_mass: 0.9400
+    final design/hip_actuator_cost: 720.0000
+   final design/hip_actuator_ratio: 9.0000
+  final design/hip_actuator_eta_gb: 0.8200
+final design/hip_actuator_diameter: 0.0980
+  final design/hip_actuator_length: 0.0617
+   final design/hip_actuator_index: 13
+final design/hip_actuator_effort_limit: 53.0000
+final design/hip_actuator_velocity_limit: 33.5000
+final design/hip_actuator_saturation_effort: 355.1000
+final design/hip_actuator_armature: 0.0056
+final design/hip_actuator_friction_static: 0.3000
+final design/hip_actuator_friction_dynamic: 0.0200
+final design/hip_actuator_activation_vel: 0.1000
+        final design/knee_actuator: TRON1-KNEE
+final design/knee_actuator_peak_torque: 90.0000
+final design/knee_actuator_peak_speed: 14.0000
+   final design/knee_actuator_mass: 1.4500
+   final design/knee_actuator_cost: 600.0000
+  final design/knee_actuator_ratio: 9.0000
+ final design/knee_actuator_eta_gb: 0.8500
+final design/knee_actuator_diameter: 0.0966
+ final design/knee_actuator_length: 0.0545
+  final design/knee_actuator_index: 19
+final design/knee_actuator_effort_limit: 90.0000
+final design/knee_actuator_velocity_limit: 14.0000
+final design/knee_actuator_saturation_effort: 560.0000
+final design/knee_actuator_armature: 0.0121
+final design/knee_actuator_friction_static: 0.8000
+final design/knee_actuator_friction_dynamic: 0.0200
+final design/knee_actuator_activation_vel: 0.1000
+       final design/ankle_actuator: MIT-Cheetah-3
+final design/ankle_actuator_peak_torque: 34.0000
+final design/ankle_actuator_peak_speed: 25.0000
+  final design/ankle_actuator_mass: 0.5000
+  final design/ankle_actuator_cost: 700.0000
+ final design/ankle_actuator_ratio: 6.0000
+final design/ankle_actuator_eta_gb: 0.8500
+final design/ankle_actuator_diameter: 0.0960
+final design/ankle_actuator_length: 0.0400
+ final design/ankle_actuator_index: 14
+final design/ankle_actuator_effort_limit: 34.0000
+final design/ankle_actuator_velocity_limit: 25.0000
+final design/ankle_actuator_saturation_effort: 227.8000
+final design/ankle_actuator_armature: 0.0056
+final design/ankle_actuator_friction_static: 0.1000
+final design/ankle_actuator_friction_dynamic: 0.0200
+final design/ankle_actuator_activation_vel: 0.1000
+             final design/feasible: True
+           final design/fine_tuned: True
+              final design/fitness: 117.0956
+final design/fitness_std_over_slots: 0.2029
+        final design/eval_survival: 0.9948
+   final design/eval_lin_vel_error: 0.0745
+  final design/eval_yaw_rate_error: 0.2628
+final design/termination_iteration: 21599
+final design/termination_generation: 53
+                 final design/stop: tolx
+final design/finetune_start_iteration: 21599
+ final design/checkpoint_iteration: 21999
+                        generation: 54
+                learning iteration: 21999
+                   best individual: 25
+                      best fitness: 117.4911
+           best/thigh_length_scale: 0.9588
+           best/shank_length_scale: 0.8258
+            best/thigh_bend_offset: 0.0670
+             best/knee_bend_offset: -0.2405
+                         best/abad: TMotor-AK10-9
+                          best/hip: TMotor-AK10-9
+                         best/knee: TRON1-KNEE
+                        best/ankle: MIT-Cheetah-3
+                     best/feasible: True
+            best/spec_trunk_length: 0.2700
+            best/spec_thigh_length: 0.2900
+            best/spec_shank_length: 0.2900
+             best/spec_foot_length: 0.2000
+             best/spec_body_height: 0.7245
+       best/spec_thigh_bend_offset: 0.1100
+        best/spec_knee_bend_offset: -0.2400
+       best/spec_ankle_bend_offset: 0.1300
+               best/nominal_height: 0.7245
+                   best/nominal_dx: -0.0149
+                best/nominal_depth: 0.6565
+                 best/nominal_sole: 0.0680
+                   best/total_mass: 18.8318
+                best/abad_actuator: TMotor-AK10-9
+    best/abad_actuator_peak_torque: 53.0000
+     best/abad_actuator_peak_speed: 33.5000
+           best/abad_actuator_mass: 0.9400
+           best/abad_actuator_cost: 720.0000
+          best/abad_actuator_ratio: 9.0000
+         best/abad_actuator_eta_gb: 0.8200
+       best/abad_actuator_diameter: 0.0980
+         best/abad_actuator_length: 0.0617
+          best/abad_actuator_index: 13
+   best/abad_actuator_effort_limit: 53.0000
+ best/abad_actuator_velocity_limit: 33.5000
+best/abad_actuator_saturation_effort: 355.1000
+       best/abad_actuator_armature: 0.0056
+best/abad_actuator_friction_static: 0.3000
+best/abad_actuator_friction_dynamic: 0.0200
+ best/abad_actuator_activation_vel: 0.1000
+                 best/hip_actuator: TMotor-AK10-9
+     best/hip_actuator_peak_torque: 53.0000
+      best/hip_actuator_peak_speed: 33.5000
+            best/hip_actuator_mass: 0.9400
+            best/hip_actuator_cost: 720.0000
+           best/hip_actuator_ratio: 9.0000
+          best/hip_actuator_eta_gb: 0.8200
+        best/hip_actuator_diameter: 0.0980
+          best/hip_actuator_length: 0.0617
+           best/hip_actuator_index: 13
+    best/hip_actuator_effort_limit: 53.0000
+  best/hip_actuator_velocity_limit: 33.5000
+best/hip_actuator_saturation_effort: 355.1000
+        best/hip_actuator_armature: 0.0056
+ best/hip_actuator_friction_static: 0.3000
+best/hip_actuator_friction_dynamic: 0.0200
+  best/hip_actuator_activation_vel: 0.1000
+                best/knee_actuator: TRON1-KNEE
+    best/knee_actuator_peak_torque: 90.0000
+     best/knee_actuator_peak_speed: 14.0000
+           best/knee_actuator_mass: 1.4500
+           best/knee_actuator_cost: 600.0000
+          best/knee_actuator_ratio: 9.0000
+         best/knee_actuator_eta_gb: 0.8500
+       best/knee_actuator_diameter: 0.0966
+         best/knee_actuator_length: 0.0545
+          best/knee_actuator_index: 19
+   best/knee_actuator_effort_limit: 90.0000
+ best/knee_actuator_velocity_limit: 14.0000
+best/knee_actuator_saturation_effort: 560.0000
+       best/knee_actuator_armature: 0.0121
+best/knee_actuator_friction_static: 0.8000
+best/knee_actuator_friction_dynamic: 0.0200
+ best/knee_actuator_activation_vel: 0.1000
+               best/ankle_actuator: MIT-Cheetah-3
+   best/ankle_actuator_peak_torque: 34.0000
+    best/ankle_actuator_peak_speed: 25.0000
+          best/ankle_actuator_mass: 0.5000
+          best/ankle_actuator_cost: 700.0000
+         best/ankle_actuator_ratio: 6.0000
+        best/ankle_actuator_eta_gb: 0.8500
+      best/ankle_actuator_diameter: 0.0960
+        best/ankle_actuator_length: 0.0400
+         best/ankle_actuator_index: 14
+  best/ankle_actuator_effort_limit: 34.0000
+best/ankle_actuator_velocity_limit: 25.0000
+best/ankle_actuator_saturation_effort: 227.8000
+      best/ankle_actuator_armature: 0.0056
+best/ankle_actuator_friction_static: 0.1000
+best/ankle_actuator_friction_dynamic: 0.0200
+best/ankle_actuator_activation_vel: 0.1000
+                      fitness_mean: 117.0956
+                       fitness_std: 0.2029
+       split_half_rank_correlation: -0.1327
+                     eval/survival: 0.9948
+                eval/lin_vel_error: 0.0745
+               eval/yaw_rate_error: 0.2628
+                 eval/return_row_0: 118.9879
+                 eval/return_row_1: 117.9711
+                 eval/return_row_2: 117.9599
+                 eval/return_row_3: 114.8861
+                 eval/return_row_4: 115.6729
+                     cma_iteration: 39
+                       evaluations: 3120
+                             sigma: 1.0461
+                        axis_ratio: 2.8456
+                        terminated: 1.0000
+                              stop: tolx
+           mean/thigh_length_scale: 0.9588
+           mean/shank_length_scale: 0.8258
+            mean/thigh_bend_offset: 0.0670
+             mean/knee_bend_offset: -0.2405
+            std/thigh_length_scale: 0.0071
+            std/shank_length_scale: 0.0077
+             std/thigh_bend_offset: 0.0024
+              std/knee_bend_offset: 0.0080
+             pick_probability/abad: 0.9243
+              pick_probability/hip: 0.9243
+             pick_probability/knee: 0.9243
+            pick_probability/ankle: 0.8965
+                         pick/abad: TMotor-AK10-9
+                          pick/hip: TMotor-AK10-9
+                         pick/knee: TRON1-KNEE
+                        pick/ankle: MIT-Cheetah-3
+                   pick_index/abad: 13
+                    pick_index/hip: 13
+                   pick_index/knee: 19
+                  pick_index/ankle: 14
+                   evaluation time: 241.7797
+
+    Ranking, individual and fitness
+                                25: 117.4911
+                                 7: 117.4426
+                                56: 117.3981
+                                 4: 117.3773
+                                40: 117.3502
+                                66: 117.3427
+                                21: 117.3228
+                                43: 117.3127
+                                75: 117.3072
+                                17: 117.2941
+                                63: 117.2871
+                                24: 117.2852
+                                30: 117.2847
+                                71: 117.2694
+                                10: 117.2511
+                                32: 117.2438
+                                22: 117.2402
+                                19: 117.2377
+                                 2: 117.2373
+                                69: 117.2360
+                                 0: 117.2324
+                                42: 117.2293
+                                37: 117.2271
+                                55: 117.2231
+                                70: 117.2170
+                                73: 117.2079
+                                54: 117.2061
+                                16: 117.1957
+                                41: 117.1817
+                                59: 117.1804
+                                33: 117.1753
+                                78: 117.1741
+                                64: 117.1557
+                                53: 117.1551
+                                51: 117.1463
+                                 6: 117.1445
+                                11: 117.1425
+                                50: 117.1416
+                                60: 117.1346
+                                 3: 117.1317
+                                28: 117.1212
+                                52: 117.1192
+                                65: 117.1164
+                                46: 117.1115
+                                13: 117.1022
+                                23: 117.0892
+                                44: 117.0864
+                                 5: 117.0812
+                                14: 117.0795
+                                58: 117.0786
+                                62: 117.0767
+                                61: 117.0763
+                                49: 117.0735
+                                79: 117.0619
+                                31: 117.0528
+                                68: 117.0508
+                                74: 117.0331
+                                39: 117.0248
+                                12: 117.0128
+                                26: 116.9951
+                                29: 116.9919
+                                76: 116.9712
+                                77: 116.9561
+                                48: 116.9424
+                                47: 116.9385
+                                67: 116.9297
+                                18: 116.9185
+                                 1: 116.9171
+                                38: 116.8823
+                                36: 116.8690
+                                20: 116.8626
+                                57: 116.8599
+                                34: 116.8266
+                                72: 116.7995
+                                35: 116.7570
+                                15: 116.7504
+                                 8: 116.7419
+                                 9: 116.5797
+                                45: 116.5129
+                                27: 116.3802
+--------------------------------------------------------------------------------

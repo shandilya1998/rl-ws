@@ -1,0 +1,42 @@
+PART 1, sampled designs that pass StandingFilter, loads at peak_factor 2
+ launch   donor  n=1353 refused by current 0.000  abad q50/90/99/max [0.021, 0.021, 0.021, 0.021]  hip q50/90/99/max [0.036, 0.036, 0.036, 0.036]  knee q50/90/99/max [0.322, 0.44, 0.529, 0.581]  ankle q50/90/99/max [0.169, 0.32, 0.389, 0.424]
+ launch   shelf  n= 905 refused by current 0.560  abad q50/90/99/max [0.023, 0.095, 0.27, 0.495]  hip q50/90/99/max [0.046, 0.186, 0.375, 0.637]  knee q50/90/99/max [0.492, 0.831, 1.065, 1.161]  ankle q50/90/99/max [0.144, 0.405, 0.814, 1.102]
+ widened  donor  n=1138 refused by current 0.011  abad q50/90/99/max [0.021, 0.021, 0.021, 0.021]  hip q50/90/99/max [0.036, 0.036, 0.036, 0.036]  knee q50/90/99/max [0.301, 0.473, 0.608, 0.686]  ankle q50/90/99/max [0.174, 0.325, 0.388, 0.422]
+ widened  shelf  n= 755 refused by current 0.542  abad q50/90/99/max [0.022, 0.096, 0.41, 0.495]  hip q50/90/99/max [0.047, 0.186, 0.375, 0.637]  knee q50/90/99/max [0.45, 0.792, 1.063, 1.151]  ankle q50/90/99/max [0.145, 0.406, 0.819, 1.051]
+
+ donor designs refused by the current knee 0.60, by geometry, widened box
+  refused 13 of 1138; their shank scale {'count': 13.0, 'mean': 1.27, 'std': 0.102, 'min': 1.117, '25%': 1.202, '50%': 1.24, '75%': 1.336, 'max': 1.442}
+  knee load vs thigh_length_scale: corr +0.60
+  knee load vs shank_length_scale: corr +0.43
+  knee load vs knee_bend_offset: corr -0.56
+  knee load vs thigh_bend_offset: corr +0.50
+
+ knee load of standing donor designs by shank scale bin, widened box
+              count    50%    max
+sb                               
+(0.5, 0.65]   206.0  0.242  0.474
+(0.65, 0.85]  285.0  0.287  0.552
+(0.85, 1.15]  373.0  0.319  0.619
+(1.15, 1.35]  170.0  0.360  0.686
+(1.35, 1.5]   104.0  0.415  0.655
+
+ candidate knee thresholds, share refused of standing designs
+  knee 0.55: launch/donor 0.006  launch/shelf 0.609  widened/donor 0.032  widened/shelf 0.574
+  knee 0.60: launch/donor 0.000  launch/shelf 0.560  widened/donor 0.011  widened/shelf 0.542
+  knee 0.65: launch/donor 0.000  launch/shelf 0.523  widened/donor 0.004  widened/shelf 0.513
+  knee 0.70: launch/donor 0.000  launch/shelf 0.486  widened/donor 0.000  widened/shelf 0.465
+  knee 0.75: launch/donor 0.000  launch/shelf 0.451  widened/donor 0.000  widened/shelf 0.436
+  knee 0.80: launch/donor 0.000  launch/shelf 0.436  widened/donor 0.000  widened/shelf 0.409
+
+PART 2, CMA-ES designs of runs B and G, within generation fitness z
+ 6592 designs; knee load range 0.110 to 0.593
+ knee load quintiles vs fitness z: 0.148:+0.03  0.301:-0.17  0.310:+0.17  0.320:+0.16  0.593:-0.19
+ ankle load quintiles vs fitness z: 0.098:+0.02  0.124:+0.07  0.176:-0.02  0.226:+0.08  0.876:-0.15
+ hip load quintiles vs fitness z: 0.049:-0.40  0.049:+0.19  0.050:+0.14  0.050:+0.18  0.093:-0.11
+ abad load quintiles vs fitness z: 0.046:-0.46  0.050:+0.13  0.052:+0.19  0.057:+0.14  0.098:+0.01
+
+ knee load against fitness z, the designs nearest the current threshold
+  (0.0, 0.3] n= 2534 z=-0.08
+  (0.3, 0.4] n= 3876 z=+0.11
+  (0.4, 0.5] n=  120 z=-1.00
+  (0.5, 0.6] n=   62 z=-1.91

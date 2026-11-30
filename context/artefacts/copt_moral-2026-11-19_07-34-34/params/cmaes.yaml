@@ -1,0 +1,49 @@
+!!python/object:co_optimisation.config.cmaes_cfg.BipedCMAESCfg
+design_search: actuator_leg_geometry
+num_individuals: 80
+ea_update_interval: 400
+ea_late_start: 6000
+param_ranges:
+  thigh_length_scale: &id001 !!python/tuple
+  - scale
+  - !!python/tuple
+    - 0.75
+    - 1.25
+  shank_length_scale: *id001
+  thigh_bend_offset: !!python/tuple
+  - offset
+  - !!python/tuple
+    - -0.1
+    - 0.1
+  knee_bend_offset: !!python/tuple
+  - offset
+  - !!python/tuple
+    - -0.25
+    - 0.25
+sigma0: 0.25
+seed: 42
+late_start_prior_divisor: 64
+max_cma_iter: null
+tolx: 0.02
+tolfun: 0.8
+tolfunhist: 0.8
+finetune_iterations: 400
+tolcat: 0.05
+randomise_before_late_start: true
+reinit_lr_each_generation: true
+eval_duration_s: 4.0
+eval_seed: 42
+shank_foot_gap: null
+filters:
+- StandingFilter
+filter_params:
+  StandingFilter:
+    num_positions: 16
+    num_torques: 16
+    max_failure_fraction: 0.25
+    position_fraction: 0.25
+    torque_fraction:
+    - 0.5
+    - 1.0
+    soft_limit_factor: 0.9
+    seed: 0

@@ -1,0 +1,8 @@
+##### env prev->new
+rewards.pen_abad_deviation.weight : -0.5 -> -5.0
+rewards.pen_action_rate.weight : -0.01 -> -0.05
+rewards.pen_action_smoothness.weight : -0.01 -> -0.075
+scene.num_envs : 6400 -> 4096
+##### agent prev->new
+##### cmaes prev->new
+num_individuals : 80 -> 64

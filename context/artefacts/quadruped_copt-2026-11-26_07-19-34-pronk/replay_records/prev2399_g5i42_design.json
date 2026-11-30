@@ -1,0 +1,20 @@
+{
+  "checkpoint_iteration": 2399,
+  "source": "designs/base_design.csv, the run's base design",
+  "parameters": {
+    "thigh_length_scale": 0.915776445136658,
+    "shank_length_scale": 1.0638651470727003,
+    "thigh_bend_offset": 0.049038146951984,
+    "knee_bend_offset": 0.0365125703927878
+  },
+  "picks": {
+    "abad": "A1-KNEE",
+    "hip": "A1-ABAD",
+    "knee": "Unitree-B1"
+  },
+  "picks_applied": {
+    "abad": "A1-KNEE",
+    "hip": "A1-ABAD",
+    "knee": "Unitree-B1"
+  }
+}

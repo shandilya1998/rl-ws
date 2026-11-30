@@ -1,0 +1,81 @@
+##### env base->new
+observations.actuatorRatioObs.actuator_effort_limit.clip : <absent> -> None
+observations.actuatorRatioObs.actuator_effort_limit.flatten_history_dim : <absent> -> True
+observations.actuatorRatioObs.actuator_effort_limit.func : <absent> -> 
+observations.actuatorRatioObs.actuator_effort_limit.history_length : <absent> -> 0
+observations.actuatorRatioObs.actuator_effort_limit.modifiers : <absent> -> None
+observations.actuatorRatioObs.actuator_effort_limit.noise : <absent> -> None
+observations.actuatorRatioObs.actuator_effort_limit.params.attr : <absent> -> effort_limit
+observations.actuatorRatioObs.actuator_effort_limit.params.log_reference : <absent> -> True
+observations.actuatorRatioObs.actuator_effort_limit.scale : <absent> -> None
+observations.actuatorRatioObs.actuator_length.clip : <absent> -> None
+observations.actuatorRatioObs.actuator_length.flatten_history_dim : <absent> -> True
+observations.actuatorRatioObs.actuator_length.func : <absent> -> 
+observations.actuatorRatioObs.actuator_length.history_length : <absent> -> 0
+observations.actuatorRatioObs.actuator_length.modifiers : <absent> -> None
+observations.actuatorRatioObs.actuator_length.noise : <absent> -> None
+observations.actuatorRatioObs.actuator_length.params.attr : <absent> -> housing_length
+observations.actuatorRatioObs.actuator_length.params.default.abad : <absent> -> 0.04
+observations.actuatorRatioObs.actuator_length.params.default.hip : <absent> -> 0.04
+observations.actuatorRatioObs.actuator_length.params.default.knee : <absent> -> 0.04
+observations.actuatorRatioObs.actuator_length.params.log_reference : <absent> -> True
+observations.actuatorRatioObs.actuator_length.scale : <absent> -> None
+observations.actuatorRatioObs.actuator_mass.clip : <absent> -> None
+observations.actuatorRatioObs.actuator_mass.flatten_history_dim : <absent> -> True
+observations.actuatorRatioObs.actuator_mass.func : <absent> -> 
+observations.actuatorRatioObs.actuator_mass.history_length : <absent> -> 0
+observations.actuatorRatioObs.actuator_mass.modifiers : <absent> -> None
+observations.actuatorRatioObs.actuator_mass.noise : <absent> -> None
+observations.actuatorRatioObs.actuator_mass.params.attr : <absent> -> housing_mass
+observations.actuatorRatioObs.actuator_mass.params.default.abad : <absent> -> 1.028375
+observations.actuatorRatioObs.actuator_mass.params.default.hip : <absent> -> 1.028375
+observations.actuatorRatioObs.actuator_mass.params.default.knee : <absent> -> 1.434746
+observations.actuatorRatioObs.actuator_mass.params.log_reference : <absent> -> True
+observations.actuatorRatioObs.actuator_mass.scale : <absent> -> None
+observations.actuatorRatioObs.actuator_radius.clip : <absent> -> None
+observations.actuatorRatioObs.actuator_radius.flatten_history_dim : <absent> -> True
+observations.actuatorRatioObs.actuator_radius.func : <absent> -> 
+observations.actuatorRatioObs.actuator_radius.history_length : <absent> -> 0
+observations.actuatorRatioObs.actuator_radius.modifiers : <absent> -> None
+observations.actuatorRatioObs.actuator_radius.noise : <absent> -> None
+observations.actuatorRatioObs.actuator_radius.params.attr : <absent> -> housing_radius
+observations.actuatorRatioObs.actuator_radius.params.default.abad : <absent> -> 0.046
+observations.actuatorRatioObs.actuator_radius.params.default.hip : <absent> -> 0.046
+observations.actuatorRatioObs.actuator_radius.params.default.knee : <absent> -> 0.046
+observations.actuatorRatioObs.actuator_radius.params.log_reference : <absent> -> True
+observations.actuatorRatioObs.actuator_radius.scale : <absent> -> None
+observations.actuatorRatioObs.actuator_velocity_limit.clip : <absent> -> None
+observations.actuatorRatioObs.actuator_velocity_limit.flatten_history_dim : <absent> -> True
+observations.actuatorRatioObs.actuator_velocity_limit.func : <absent> -> 
+observations.actuatorRatioObs.actuator_velocity_limit.history_length : <absent> -> 0
+observations.actuatorRatioObs.actuator_velocity_limit.modifiers : <absent> -> None
+observations.actuatorRatioObs.actuator_velocity_limit.noise : <absent> -> None
+observations.actuatorRatioObs.actuator_velocity_limit.params.attr : <absent> -> velocity_limit
+observations.actuatorRatioObs.actuator_velocity_limit.params.log_reference : <absent> -> True
+observations.actuatorRatioObs.actuator_velocity_limit.scale : <absent> -> None
+observations.actuatorRatioObs.concatenate_dim : <absent> -> -1
+observations.actuatorRatioObs.concatenate_terms : <absent> -> True
+observations.actuatorRatioObs.enable_corruption : <absent> -> False
+observations.actuatorRatioObs.flatten_history_dim : <absent> -> True
+observations.actuatorRatioObs.history_length : <absent> -> None
+rewards.pen_abad_deviation.weight : -0.5 -> -5.0
+rewards.pen_action_rate.weight : -0.01 -> -0.05
+rewards.pen_action_smoothness.weight : -0.01 -> -0.075
+scene.num_envs : 6400 -> 4096
+scene.robot.actuators.abad.velocity_limit_sim : None -> 36.0
+scene.robot.actuators.hip.velocity_limit_sim : None -> 36.0
+scene.robot.actuators.knee.velocity_limit_sim : None -> 24.0
+##### agent base->new
+obs_groups.critic[1] : <absent> -> actuatorRatioObs
+obs_groups.policy[1] : <absent> -> actuatorRatioObs
+save_interval : 1000 -> 400
+seed : 24 -> 42
+##### cmaes base->new
+Traceback (most recent call last):
+  File "/ws/context/artefacts/quadruped_copt-2026-11-26_07-19-34-pronk/scripts/envdiff.py", line 18, in <module>
+    A=flat(load(a)); B=flat(load(b))
+           ^^^^^^^
+  File "/ws/context/artefacts/quadruped_copt-2026-11-26_07-19-34-pronk/scripts/envdiff.py", line 8, in load
+    def load(p): return yaml.load(open(p), Loader=L)
+                                  ^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/ws/IsaacLab/logs/rsl_rl/quadruped_copt/2026-10-26_04-55-55/params/cmaes.yaml'

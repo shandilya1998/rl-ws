@@ -1,0 +1,20 @@
+{
+  "checkpoint_iteration": 1599,
+  "source": "designs/base_design.csv, the run's base design",
+  "parameters": {
+    "thigh_length_scale": 1.0,
+    "shank_length_scale": 1.0,
+    "thigh_bend_offset": 0.0,
+    "knee_bend_offset": 0.0
+  },
+  "picks": {
+    "abad": "A1-ABAD",
+    "hip": "A1-HIP",
+    "knee": "A1-KNEE"
+  },
+  "picks_applied": {
+    "abad": "A1-ABAD",
+    "hip": "A1-HIP",
+    "knee": "A1-KNEE"
+  }
+}

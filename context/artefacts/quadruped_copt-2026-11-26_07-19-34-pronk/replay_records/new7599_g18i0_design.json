@@ -1,0 +1,20 @@
+{
+  "checkpoint_iteration": 7599,
+  "source": "designs/base_design.csv, the run's base design",
+  "parameters": {
+    "thigh_length_scale": 1.1076226042639123,
+    "shank_length_scale": 1.249413622034331,
+    "thigh_bend_offset": -0.0990393895056643,
+    "knee_bend_offset": 0.0779250597580726
+  },
+  "picks": {
+    "abad": "ODrive-D5065-DD",
+    "hip": "ODrive-D5065-DD",
+    "knee": "TMotor-AK80-9"
+  },
+  "picks_applied": {
+    "abad": "ODrive-D5065-DD",
+    "hip": "ODrive-D5065-DD",
+    "knee": "TMotor-AK80-9"
+  }
+}
