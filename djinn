@@ -82,11 +82,14 @@ if [[ -n $1 ]]; then
         docker stop $container_name && docker rm $container_name
     elif [[ "$1" == "start-copt" ]]; then
         # The co-optimisation workflows, separated from the standard RL workflows of `djinn start`.
-        #   djinn start-copt <train|play> <biped|quadruped> <direct|moral> <design search> <gpu id> [run dir] [checkpoint file name] [resume|init]
+        #   djinn start-copt <train|play> <biped|quadruped> <direct|moral> <design search> <gpu id> [run dir] [checkpoint file name] [resume|init for train, best|baseline|compare for play]
         # train launches scripts/rsl_rl/train.py with --design_search, which checks the value against
-        # co_optimisation.config.CMAES_CFG_BY_DESIGN_SEARCH, so this launcher keeps no list of its values. play replays
-        # the best design of designs/cmaes_history.csv nearest the checkpoint and passes the design search to no script.
-        usage="usage: djinn start-copt <train|play> <biped|quadruped> <direct|moral> <design search> <gpu id> [run dir] [checkpoint file name] [resume|init]"
+        # co_optimisation.config.CMAES_CFG_BY_DESIGN_SEARCH, so this launcher keeps no list of its values. play passes
+        # it to scripts/rsl_rl/play.py --design_search, which selects the networks and applies what the search optimised.
+        # Its ninth argument chooses the replay: best, the default, replays the final design of a completed run,
+        # baseline replays the run's designs/base_design.csv the same way, and compare records both as portrait front
+        # close-ups under one preset.
+        usage="usage: djinn start-copt <train|play> <biped|quadruped> <direct|moral> <design search> <gpu id> [run dir] [checkpoint file name] [resume|init for train, best|baseline|compare for play]"
         workflow="$2"
         robot="$3"
         policy="$4"
@@ -94,26 +97,40 @@ if [[ -n $1 ]]; then
         gpu_id="${6:-0}"
         run_dir="$7"
         checkpoint_file="$8"
-        checkpoint_mode="${9:-resume}"
+        if [[ "$workflow" == "play" ]]; then
+            play_mode="${9:-best}"
+            if [[ "$play_mode" != "best" && "$play_mode" != "baseline" && "$play_mode" != "compare" ]]; then
+                echo "unknown play mode '$play_mode', expected best, baseline or compare"
+                exit 1
+            fi
+        else
+            checkpoint_mode="${9:-resume}"
+        fi
         if [[ -z "$workflow" || -z "$robot" || -z "$policy" || -z "$design_search" ]]; then
             echo "$usage"
             exit 1
         fi
         case "$robot" in
-            biped) task_family="Isaac-Limx-SF-Copt" ;;
-            quadruped) task_family="Isaac-Quadruped-Copt" ;;
-            *)
-                echo "unknown robot '$robot', expected biped or quadruped"
-                exit 1
-                ;;
+        biped) task_family="Isaac-Limx-SF-Copt" ;;
+        quadruped) task_family="Isaac-Quadruped-Copt" ;;
+        *)
+            echo "unknown robot '$robot', expected biped or quadruped"
+            exit 1
+            ;;
         esac
         case "$policy" in
-            moral) task="$task_family-MoRAL-Rough"; policy_type="COPT-MORAL" ;;
-            direct) task="$task_family-Rough"; policy_type="COPT" ;;
-            *)
-                echo "unknown policy '$policy', expected direct or moral"
-                exit 1
-                ;;
+        moral)
+            task="$task_family-MoRAL-Rough"
+            policy_type="COPT-MORAL"
+            ;;
+        direct)
+            task="$task_family-Rough"
+            policy_type="COPT"
+            ;;
+        *)
+            echo "unknown policy '$policy', expected direct or moral"
+            exit 1
+            ;;
         esac
         if [[ -n "$run_dir" && -z "$checkpoint_file" ]] || [[ -z "$run_dir" && -n "$checkpoint_file" ]]; then
             echo "the run directory and the checkpoint file name are given together"
@@ -160,7 +177,29 @@ if [[ -n $1 ]]; then
             if ! iexec "$container" "./isaaclab.sh -p biped/scripts/analysis/cmaes_analysis.py $data_dir"; then
                 echo "cmaes_analysis.py failed for $data_dir, continuing with the replay"
             fi
-            iexec "$container" "./isaaclab.sh -p biped/scripts/rsl_rl/play.py --task $task-Play-v0 --video --video_length 3000 --seed 42 --checkpoint_path $checkpoint_path --enable_cameras --headless --device $device --policy-type $policy_type --num_envs 32 --copt_best_design"
+            play_args="--task $task-Play-v0 --video --seed 42 --checkpoint_path $checkpoint_path --enable_cameras --headless --device $device --policy-type $policy_type --design_search $design_search"
+            # The portrait preset of compare, one robot filmed from 0.75 m ahead at trunk level walking at 0.6 m/s on the
+            # task's terrain, the same window for both designs so that their difference is the design alone.
+            portrait_args="--video_length 500 --num_envs 1 --fixed_command 0.6 0 0 --camera_eye 0.75 0 -0.15 --camera_lookat 0 0 -0.3 --video_resolution 720 1280"
+            case "$play_mode" in
+            best)
+                iexec "$container" "./isaaclab.sh -p biped/scripts/rsl_rl/play.py $play_args --video_length 3000 --num_envs 32 --copt_best_design"
+                ;;
+            baseline)
+                iexec "$container" "./isaaclab.sh -p biped/scripts/rsl_rl/play.py $play_args --video_length 3000 --num_envs 32 --copt_baseline_design"
+                ;;
+            compare)
+                iexec "$container" "./isaaclab.sh -p biped/scripts/rsl_rl/play.py $play_args $portrait_args --copt_best_design"
+                iexec "$container" "./isaaclab.sh -p biped/scripts/rsl_rl/play.py $play_args $portrait_args --copt_baseline_design"
+                model="${checkpoint_file%.pt}"
+                echo "best design video: $data_dir/best_design/$model/videos/play/42/rl-video-step-0.mp4"
+                echo "baseline design video: $data_dir/baseline_design/$model/videos/play/42/rl-video-step-0.mp4"
+                ;;
+            *)
+                echo "unknown play mode '$play_mode', expected best, baseline or compare"
+                exit 1
+                ;;
+            esac
         else
             echo "unknown start-copt workflow '$workflow', expected train or play"
             echo "$usage"
